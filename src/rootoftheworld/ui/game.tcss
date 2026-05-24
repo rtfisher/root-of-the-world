@@ -504,3 +504,49 @@ RapidFireSummaryScreen {
     color: #7a6a3a;
     padding: 1 2;
 }
+
+/* ── SpellbookScreen ─────────────────────────────────────────────────────── */
+
+SpellbookScreen {
+    align: center middle;
+}
+
+#spellbook-container {
+    width: 64;
+    height: auto;
+    border: solid #7a6a3a;
+    background: #0d0d08;
+    padding: 1 2;
+}
+
+#spellbook-title {
+    text-align: center;
+    color: #c8a84b;
+    text-style: bold;
+    padding: 0 0 1 0;
+    height: auto;
+}
+
+#spellbook-empty {
+    color: #7a6a3a;
+    text-style: italic;
+    height: auto;
+}
+
+#spellbook-list {
+    color: #d4c9a8;
+    height: auto;
+}
+
+#spellbook-btn-row {
+    height: auto;
+    align: center middle;
+    padding: 1 0 0 0;
+}
+
+#spellbook-close-hint {
+    text-align: center;
+    color: #7a6a3a;
+    padding-top: 1;
+    height: 1;
+}

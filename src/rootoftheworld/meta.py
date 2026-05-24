@@ -1,9 +1,10 @@
 """Meta-commands — the words that are not spells.
 
-``help``, ``?``, ``man``, ``look``, and ``quit`` are intercepted **before** the
-shell parser. They never touch the VFS, never count as a cast, and **pause the
-torch** — so asking for help is always free (this is what makes it "cost you
-nothing"). They are reachable from the title screen, the idle prompt, and mid-duel.
+``help``, ``?``, ``man``, ``look``, ``quit``, and ``spellbook`` are intercepted
+**before** the shell parser. They never touch the VFS, never count as a cast, and
+**pause the torch** — so consulting them is always free (this is what makes it
+"cost you nothing"). They are reachable from the title screen, the idle prompt,
+and mid-duel.
 
 This module is provided complete by the architect: it is the recognition seam that
 the UI and the :class:`~rootoftheworld.combat.encounter.Encounter` both call.
@@ -22,6 +23,7 @@ class MetaCommand(Enum):
     MAN = "man"  # a stylised man page for a command
     LOOK = "look"  # re-describe the current room and its foe
     QUIT = "quit"  # leave the World (progress is kept)
+    SPELLBOOK = "spellbook"  # view every command cast this run
 
 
 @dataclass(frozen=True)
@@ -46,6 +48,8 @@ _VERBS: dict[str, MetaCommand] = {
     "look": MetaCommand.LOOK,
     "quit": MetaCommand.QUIT,
     "exit": MetaCommand.QUIT,
+    "spellbook": MetaCommand.SPELLBOOK,
+    "book": MetaCommand.SPELLBOOK,
 }
 
 #: Every recognised meta-command verb.

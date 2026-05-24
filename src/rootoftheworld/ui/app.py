@@ -21,6 +21,7 @@ from textual.binding import Binding
 
 from rootoftheworld.game import GameContext, build_game_context
 from rootoftheworld.persistence.profile import Profile, load_profile
+from rootoftheworld.spellbook import Spellbook
 from rootoftheworld.ui.screens import TitleScreen
 
 
@@ -33,6 +34,7 @@ class ShellDungeonApp(App):  # type: ignore[type-arg]
     Attributes:
         ctx: The fully-wired headless game context.
         profile: The player's persisted profile (loaded on startup).
+        spellbook: The per-run record of every command the player has cast.
     """
 
     # Point Textual at the stylesheet bundled with the package.
@@ -57,6 +59,15 @@ class ShellDungeonApp(App):  # type: ignore[type-arg]
         super().__init__()
         self.ctx: GameContext = ctx if ctx is not None else build_game_context()
         self.profile: Profile = load_profile() or Profile.new("Sojourner")
+        self.spellbook: Spellbook = Spellbook()
+
+    def reset_spellbook(self) -> None:
+        """Reset the spellbook at the start of a new run.
+
+        Re-allocates so that any UI that held a reference to the old instance
+        stays internally consistent while the new run accumulates fresh entries.
+        """
+        self.spellbook = Spellbook()
 
     def on_mount(self) -> None:
         """Push the title screen as the first screen when the app starts."""

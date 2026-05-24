@@ -6,6 +6,7 @@ Screens (push/pop on the Textual screen stack):
 * :class:`IntroScreen` — the one-time starting message after name entry.
 * :class:`ArenaScreen` — the two-panel duel (ArenaWidget + ShellWidget).
 * :class:`HelpScreen` — modal; pause the torch while open.
+* :class:`SpellbookScreen` — every command cast this run; opened via ``spellbook``/``book``.
 * :class:`DeathScreen` — lore curse death, ``[R]``/``[T]`` actions.
 * :class:`NormalEndingScreen` / :class:`TrueEndingScreen` — campaign end screens.
 * :class:`LeaderboardScreen` — local high-score table.
@@ -55,6 +56,7 @@ __all__ = [
     "IntroScreen",
     "ArenaScreen",
     "HelpScreen",
+    "SpellbookScreen",
     "DeathScreen",
     "NormalEndingScreen",
     "TrueEndingScreen",
@@ -217,6 +219,8 @@ class TitleScreen(Screen):  # type: ignore[type-arg]
         for btn in self.query(".difficulty-btn"):
             btn.remove_class("-selected")
         event.button.add_class("-selected")
+        # Begin a fresh run — clear any spellbook entries from the previous run.
+        self.app.reset_spellbook()  # type: ignore[attr-defined]
         # Launch with the name as it currently stands in the input.
         self.app.push_screen(IntroScreen(name=name, difficulty=self._difficulty, ctx=self._ctx))
 
@@ -227,6 +231,8 @@ class TitleScreen(Screen):  # type: ignore[type-arg]
     def on_input_submitted(self, event: Input.Submitted) -> None:
         """Advance to IntroScreen when the player submits a name."""
         name = event.value.strip() or "Sojourner"
+        # Begin a fresh run — clear any spellbook entries from the previous run.
+        self.app.reset_spellbook()  # type: ignore[attr-defined]
         self.app.push_screen(IntroScreen(name=name, difficulty=self._difficulty, ctx=self._ctx))
 
     # ------------------------------------------------------------------
@@ -511,6 +517,14 @@ class ArenaScreen(Screen):  # type: ignore[type-arg]
         elif event.kind == EncounterEventKind.FINISHER:
             self._total_score += event.state.score
             arena.log_message(f"  FINISHER! {event.message or ''}")
+            # Record the successful cast in the spellbook.
+            if event.verdict and event.verdict.raw_input:
+                world_id = getattr(self._current_world(), "id", "unknown")
+                self.app.spellbook.record(  # type: ignore[attr-defined]
+                    event.verdict.raw_input,
+                    world_id=world_id,
+                    phase=event.state.phase,
+                )
             # The engine sets ENEMY_DEFEATED on finisher + phase clear; we get
             # ENEMY_DEFEATED as the kind when all HP is gone — check via state.
             if event.state.status == EncounterStatus.WON:
@@ -518,6 +532,14 @@ class ArenaScreen(Screen):  # type: ignore[type-arg]
                 self._advance_or_end()
 
         elif event.kind in (EncounterEventKind.HIT, EncounterEventKind.CHIP):
+            # Record the successful cast in the spellbook.
+            if event.verdict and event.verdict.raw_input:
+                world_id = getattr(self._current_world(), "id", "unknown")
+                self.app.spellbook.record(  # type: ignore[attr-defined]
+                    event.verdict.raw_input,
+                    world_id=world_id,
+                    phase=event.state.phase,
+                )
             # Normal hit or chip — show feedback and check for phase-clear.
             damage_str = f"  [{event.kind.value.upper()}] dmg {int(event.damage)}"
             if event.message:
@@ -572,11 +594,22 @@ class ArenaScreen(Screen):  # type: ignore[type-arg]
                 arena.log_message(f"  {self._encounter.enemy.intro_text}")
                 self._encounter.resume()
 
+        elif meta.command == MetaCommand.SPELLBOOK:
+            self.app.push_screen(
+                SpellbookScreen(),
+                callback=self._on_spellbook_closed,
+            )
+
         elif meta.command == MetaCommand.QUIT:
             self.app.exit()
 
     def _on_help_closed(self, _: object) -> None:
         """Resume the torch when the HelpScreen closes."""
+        if self._encounter is not None:
+            self._encounter.resume()
+
+    def _on_spellbook_closed(self, _: object) -> None:
+        """Resume the torch when the SpellbookScreen closes."""
         if self._encounter is not None:
             self._encounter.resume()
 
@@ -693,6 +726,75 @@ class HelpScreen(ModalScreen):  # type: ignore[type-arg]
 
 
 # ---------------------------------------------------------------------------
+# SpellbookScreen
+# ---------------------------------------------------------------------------
+
+
+class SpellbookScreen(Screen):  # type: ignore[type-arg]
+    """The Spellbook screen — every command the player has cast this run.
+
+    Pushed by typing ``spellbook`` or ``book`` mid-encounter (a meta-command
+    that costs nothing). Also reachable from the death/ending screens via a
+    dedicated button.
+
+    The torch is already paused by the engine when this screen is opened from
+    the arena; the arena's callback resumes it on pop.
+    """
+
+    BINDINGS = [
+        Binding("enter", "close", "Close"),
+        Binding("escape", "close", show=False),
+        Binding("q", "close", show=False),
+        Binding("c", "close", show=False),
+        Binding("up", "focus_previous", show=False),
+        Binding("down", "focus_next", show=False),
+        Binding("left", "focus_previous", show=False),
+        Binding("right", "focus_next", show=False),
+    ]
+
+    def compose(self) -> ComposeResult:
+        """Compose the spellbook modal."""
+        with Container(id="spellbook-container"):
+            yield Static("Your Spellbook", id="spellbook-title")
+            entries = self.app.spellbook.entries()  # type: ignore[attr-defined]
+            if not entries:
+                yield Static(
+                    "  You have not yet cast a spell.",
+                    id="spellbook-empty",
+                )
+            else:
+                lines = [f"  {e.command:<20s}  × {e.times_used}" for e in entries]
+                yield Static("\n".join(lines), id="spellbook-list")
+            with Container(id="spellbook-btn-row", classes="actions-row"):
+                yield Button("Close", id="btn-spellbook-close", classes="action-btn")
+            yield Static("press Enter or Esc to return", id="spellbook-close-hint")
+
+    def on_mount(self) -> None:
+        """Focus the Close button on mount."""
+        try:
+            self.query_one("#btn-spellbook-close", Button).focus()
+        except Exception:
+            pass
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        """Close button → pop the screen."""
+        if event.button.id == "btn-spellbook-close":
+            self.action_close()
+
+    def action_close(self) -> None:
+        """Pop this screen — Enter / Esc / q / c."""
+        self.app.pop_screen()
+
+    def action_focus_next(self) -> None:
+        """Bind for ``down`` / ``right``."""
+        self.focus_next()
+
+    def action_focus_previous(self) -> None:
+        """Bind for ``up`` / ``left``."""
+        self.focus_previous()
+
+
+# ---------------------------------------------------------------------------
 # DeathScreen
 # ---------------------------------------------------------------------------
 
@@ -755,6 +857,8 @@ class DeathScreen(Screen):  # type: ignore[type-arg]
         yield Static("── you wake ──  the World was always a dream", id="death-reset")
         with Container(id="death-actions-row", classes="actions-row"):
             yield Button("Try again", id="btn-death-retry", classes="action-btn")
+            if len(self.app.spellbook) > 0:  # type: ignore[attr-defined]
+                yield Button("Spellbook", id="btn-death-spellbook", classes="action-btn")
             yield Button("Return to title", id="btn-death-title", classes="action-btn")
         yield _footer()
 
@@ -785,6 +889,8 @@ class DeathScreen(Screen):  # type: ignore[type-arg]
         """Click or Enter on a button → dispatch to the matching action."""
         if event.button.id == "btn-death-retry":
             self.action_try_again()
+        elif event.button.id == "btn-death-spellbook":
+            self.app.push_screen(SpellbookScreen())
         elif event.button.id == "btn-death-title":
             self.action_to_title()
 
@@ -870,6 +976,7 @@ class NormalEndingScreen(Screen):  # type: ignore[type-arg]
                 yield Button(
                     "Sundered Sanctum", id="btn-normal-ending-sanctum", classes="action-btn"
                 )
+            yield Button("Spellbook", id="btn-normal-ending-spellbook", classes="action-btn")
             yield Button("Rest (title)", id="btn-normal-ending-title", classes="action-btn")
 
         yield _footer()
@@ -905,6 +1012,8 @@ class NormalEndingScreen(Screen):  # type: ignore[type-arg]
         """Click or Enter on a button → dispatch to the matching action."""
         if event.button.id == "btn-normal-ending-sanctum":
             self.action_to_sanctum()
+        elif event.button.id == "btn-normal-ending-spellbook":
+            self.app.push_screen(SpellbookScreen())
         elif event.button.id == "btn-normal-ending-title":
             self.action_to_title()
 
@@ -962,6 +1071,7 @@ class TrueEndingScreen(Screen):  # type: ignore[type-arg]
         yield Static(title, id="ending-title")
         yield Static(screen_text, id="ending-text")
         with Container(id="true-ending-actions-row", classes="actions-row"):
+            yield Button("Spellbook", id="btn-true-ending-spellbook", classes="action-btn")
             yield Button("Rest (title)", id="btn-true-ending-rest", classes="action-btn")
         yield _footer()
 
@@ -988,7 +1098,9 @@ class TrueEndingScreen(Screen):  # type: ignore[type-arg]
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         """Click or Enter on a button → dispatch to the matching action."""
-        if event.button.id == "btn-true-ending-rest":
+        if event.button.id == "btn-true-ending-spellbook":
+            self.app.push_screen(SpellbookScreen())
+        elif event.button.id == "btn-true-ending-rest":
             self.action_exit_game()
 
     def action_focus_next(self) -> None:
@@ -1523,6 +1635,12 @@ class RapidFireArenaScreen(Screen):  # type: ignore[type-arg]
             self._score += _RF_POINTS_PER_TASK
             self._tasks_solved += 1
             self._tasks_attempted += 1
+            # Record the successful cast in the spellbook.
+            self.app.spellbook.record(  # type: ignore[attr-defined]
+                line,
+                world_id=self._source_world,
+                phase=self._tasks_solved - 1,
+            )
             rf.log_message(f"  [correct]  +{_RF_POINTS_PER_TASK}  streak {self._streak}")
             elapsed = self._elapsed_seconds()
             rf.update_header(self._streak, self._score, elapsed, _RF_SESSION_SECONDS)
@@ -1574,6 +1692,13 @@ class RapidFireArenaScreen(Screen):  # type: ignore[type-arg]
                 callback=self._on_help_closed,
             )
 
+        elif meta.command == MetaCommand.SPELLBOOK:
+            self._pause_timer()
+            self.app.push_screen(
+                SpellbookScreen(),
+                callback=self._on_spellbook_closed,
+            )
+
         elif meta.command == MetaCommand.MAN:
             cmd_name = meta.argument
             text = self._ctx.manpages.get(cmd_name, f"No manual entry for '{cmd_name}'.")
@@ -1589,6 +1714,10 @@ class RapidFireArenaScreen(Screen):  # type: ignore[type-arg]
 
     def _on_help_closed(self, _: object) -> None:
         """Resume the session timer when the HelpScreen closes."""
+        self._resume_timer()
+
+    def _on_spellbook_closed(self, _: object) -> None:
+        """Resume the session timer when the SpellbookScreen closes."""
         self._resume_timer()
 
     # ------------------------------------------------------------------

@@ -34,10 +34,11 @@ help_screen: |
     Ctrl+Q      quit (works on any screen)
 
   WORDS THAT AREN'T SPELLS   (free — never cost initiative)
-    help, ?     this screen
-    man <cmd>   a word's true shape and its flags
-    look        describe the room and the foe again
-    quit        leave the World (your progress is kept)
+    help, ?          this screen
+    man <cmd>        a word's true shape and its flags
+    look             describe the room and the foe again
+    spellbook (book) every command you have cast this run
+    quit             leave the World (your progress is kept)
 
   A WARNING
     Some words are Forbidden Curses — incantations
