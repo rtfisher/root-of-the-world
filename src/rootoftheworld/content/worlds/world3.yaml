@@ -9,6 +9,14 @@ intro_text: |
   You will need the archive commands, the permission rites, and the linking arts
   to ascend to its summit.
 
+outro_text: |
+  The mountain settles. The forges cool to a slow, considering glow. From a
+  crack in the deepest stone, a fever-light leaks — sickly, busy, alive —
+  and behind it the air is full of the soft chittering of things that should
+  not be awake.
+
+  The Daemon Grove of /proc waits.
+
 rooms:
   - id: w3r1
     name: The Sealed Vault

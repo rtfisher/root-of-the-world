@@ -8,6 +8,13 @@ intro_text: |
   from noise and repetition. Plain commands will chip them at best — you must
   learn to speak in pipelines, to chain one word's breath into another's.
 
+outro_text: |
+  The brambles untwist. The canopy thins. Where there was no path before,
+  one emerges — a thin clean line that knows where it leads.
+
+  It leads down. Down past the last green thing, past the lichen and the
+  moss, to a place where the World turns to iron.
+
 rooms:
   - id: w2r1
     name: The Briar Thicket

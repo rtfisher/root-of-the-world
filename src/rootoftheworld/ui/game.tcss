@@ -505,6 +505,39 @@ RapidFireSummaryScreen {
     padding: 1 2;
 }
 
+/* ── WorldTransitionScreen ───────────────────────────────────────────────── */
+
+WorldTransitionScreen {
+    align: center middle;
+}
+
+#world-transition-container {
+    width: 70;
+    height: auto;
+    border: solid #3a3a2a;
+    background: #0d0d0d;
+    padding: 2 4;
+}
+
+.world-transition-title {
+    text-align: center;
+    color: #7a6a3a;
+    padding: 0 0 1 0;
+    height: auto;
+}
+
+.world-transition-body {
+    color: #d4c9a8;
+    height: auto;
+}
+
+.world-transition-divider {
+    text-align: center;
+    color: #3a3a2a;
+    padding: 1 0;
+    height: auto;
+}
+
 /* ── SpellbookScreen ─────────────────────────────────────────────────────── */
 
 SpellbookScreen {

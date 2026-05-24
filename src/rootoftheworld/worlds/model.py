@@ -40,6 +40,8 @@ class World:
         theme: Short theme tag.
         intro_text: The interstitial shown when the world begins.
         rooms: The rooms in play order; the last is the boss room.
+        outro_text: Flavour text shown after the world's last room is cleared,
+            on the WorldTransitionScreen. Defaults to "" for back-compat.
         optional: True for a post-game level (e.g. the Sundered Sanctum). Optional
             levels are not part of the normal campaign and have a true ending.
         unlock_after: For an optional level, the ``id`` of the world that must be
@@ -53,6 +55,7 @@ class World:
     theme: str
     intro_text: str
     rooms: list[Room]
+    outro_text: str = ""
     optional: bool = False
     unlock_after: str | None = None
 

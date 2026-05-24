@@ -4,6 +4,7 @@ Screens (push/pop on the Textual screen stack):
 
 * :class:`TitleScreen` — title word (pyfiglet), name entry, difficulty pick.
 * :class:`IntroScreen` — the one-time starting message after name entry.
+* :class:`WorldTransitionScreen` — chapter break between campaign worlds.
 * :class:`ArenaScreen` — the two-panel duel (ArenaWidget + ShellWidget).
 * :class:`HelpScreen` — modal; pause the torch while open.
 * :class:`SpellbookScreen` — every command cast this run; opened via ``spellbook``/``book``.
@@ -22,6 +23,7 @@ from __future__ import annotations
 
 import random
 import time
+from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
@@ -50,10 +52,12 @@ if TYPE_CHECKING:
     from rootoftheworld.commands.base import ExecContext
     from rootoftheworld.game import GameContext
     from rootoftheworld.generators.pool import ChallengePool
+    from rootoftheworld.worlds.model import World
 
 __all__ = [
     "TitleScreen",
     "IntroScreen",
+    "WorldTransitionScreen",
     "ArenaScreen",
     "HelpScreen",
     "SpellbookScreen",
@@ -292,6 +296,105 @@ class IntroScreen(Screen):  # type: ignore[type-arg]
             self.app.switch_screen(
                 ArenaScreen(name=self._player_name, difficulty=self._difficulty, ctx=self._ctx)
             )
+
+
+# ---------------------------------------------------------------------------
+# WorldTransitionScreen
+# ---------------------------------------------------------------------------
+
+
+class WorldTransitionScreen(Screen):  # type: ignore[type-arg]
+    """The chapter break between two campaign worlds.
+
+    Shows the outro of the world just cleared and the intro of the world
+    ahead. Pressing Enter (or the action button) hands control back to the
+    arena to begin the next world. The encounter underneath is paused for the
+    duration — this is a narrative beat, not a combat screen.
+    """
+
+    BINDINGS = [
+        Binding("enter", "descend", "Descend", show=False),
+        Binding("escape", "descend", show=False),
+        Binding("q", "descend", show=False),
+        Binding("right", "focus_next", show=False),
+        Binding("down", "focus_next", show=False),
+        Binding("up", "focus_previous", show=False),
+        Binding("left", "focus_previous", show=False),
+    ]
+
+    def __init__(
+        self,
+        *,
+        finished_world: World,
+        next_world: World,
+        on_continue: Callable[[], None],
+    ) -> None:
+        """Create the world-transition screen.
+
+        Args:
+            finished_world: The world the player just cleared. Its
+                ``outro_text`` is displayed if non-empty.
+            next_world: The world the player is about to enter. Its
+                ``intro_text`` is always displayed.
+            on_continue: Zero-argument callback invoked (after popping this
+                screen) to advance the arena to the next world.
+        """
+        super().__init__()
+        self._finished_world = finished_world
+        self._next_world = next_world
+        self._on_continue = on_continue
+
+    def compose(self) -> ComposeResult:
+        """Compose the transition screen: outro, divider, intro, and Descend."""
+        with Container(id="world-transition-container"):
+            # -- Finished world --
+            outro = (self._finished_world.outro_text or "").strip()
+            if outro:
+                finished_banner = f"── {self._finished_world.name} — held ──"
+                yield Static(finished_banner, classes="world-transition-title")
+                yield Static(outro, classes="world-transition-body")
+                yield Static("── ── ── ── ── ──", classes="world-transition-divider")
+
+            # -- Next world --
+            next_banner = f"── {self._next_world.name} ──"
+            yield Static(next_banner, classes="world-transition-title")
+            yield Static(
+                (self._next_world.intro_text or "").strip(),
+                classes="world-transition-body",
+            )
+
+            with Container(classes="actions-row"):
+                yield Button(
+                    "Descend",
+                    id="btn-world-transition-descend",
+                    classes="action-btn",
+                )
+        yield _footer()
+
+    def on_mount(self) -> None:
+        """Focus the Descend button so pressing Enter just works."""
+        try:
+            self.query_one("#btn-world-transition-descend", Button).focus()
+        except Exception:
+            pass
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        """Descend button — pop this screen then advance the arena."""
+        if event.button.id == "btn-world-transition-descend":
+            self.action_descend()
+
+    def action_descend(self) -> None:
+        """Pop the transition screen and invoke the arena continuation callback."""
+        self.app.pop_screen()
+        self._on_continue()
+
+    def action_focus_next(self) -> None:
+        """Bind for ``right`` / ``down``."""
+        self.focus_next()
+
+    def action_focus_previous(self) -> None:
+        """Bind for ``up`` / ``left``."""
+        self.focus_previous()
 
 
 # ---------------------------------------------------------------------------
@@ -638,11 +741,20 @@ class ArenaScreen(Screen):  # type: ignore[type-arg]
             self._start_encounter()
             return
 
-        # Last room of the world — advance to the next world.
+        # Last room of the world — show the chapter-break splash, then advance.
         if self._world_index < len(worlds) - 1:
-            self._world_index += 1
-            self._room_index = 0
-            self._start_encounter()
+            finished = current_world
+            next_world = worlds[self._world_index + 1]
+            # Pause initiative so the encounter doesn't tick under the splash.
+            if self._encounter is not None:
+                self._encounter.pause()
+            self.app.push_screen(
+                WorldTransitionScreen(
+                    finished_world=finished,
+                    next_world=next_world,
+                    on_continue=self._advance_into_next_world,
+                )
+            )
             return
 
         # All campaign worlds cleared — show the normal ending.
@@ -656,6 +768,17 @@ class ArenaScreen(Screen):  # type: ignore[type-arg]
                 difficulty=self._difficulty,
             )
         )
+
+    def _advance_into_next_world(self) -> None:
+        """Called from WorldTransitionScreen when the player presses Descend.
+
+        Increments the world index and starts the first encounter of the new
+        world. The paused encounter from the previous world is discarded —
+        ``_start_encounter`` always creates a fresh one.
+        """
+        self._world_index += 1
+        self._room_index = 0
+        self._start_encounter()
 
     # ------------------------------------------------------------------
     # Player defeat

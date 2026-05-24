@@ -9,6 +9,14 @@ intro_text: |
   the small acts of keeping — but the ward-beasts have clotted in the corners
   and they will not yield without proper form.
 
+outro_text: |
+  The dust settles. The cottage breathes. A shutter that had been hanging
+  loose for a season closes itself with a soft, contented clack. The Hamlet
+  is held.
+
+  But the trail bends downward now, away from hearth-smoke and into older
+  roots — into a forest the village will not speak of.
+
 rooms:
   - id: w1r1
     name: The Crooked Cottage

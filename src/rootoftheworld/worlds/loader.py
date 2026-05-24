@@ -96,6 +96,7 @@ def _build_world(data: dict[str, Any], filename: str) -> World:
     name: str = str(data["name"])
     theme: str = str(data.get("theme", ""))
     intro_text: str = str(data.get("intro_text", ""))
+    outro_text: str = str(data.get("outro_text", ""))
     optional: bool = bool(data.get("optional", False))
     unlock_after: str | None = str(data["unlock_after"]) if "unlock_after" in data else None
 
@@ -125,6 +126,7 @@ def _build_world(data: dict[str, Any], filename: str) -> World:
         name=name,
         theme=theme,
         intro_text=intro_text,
+        outro_text=outro_text,
         rooms=rooms,
         optional=optional,
         unlock_after=unlock_after,

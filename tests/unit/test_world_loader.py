@@ -14,7 +14,7 @@ import yaml
 
 from rootoftheworld.challenges.schema import SchemaError
 from rootoftheworld.combat.enemy import EncounterResolution, Enemy
-from rootoftheworld.worlds.loader import load_campaign
+from rootoftheworld.worlds.loader import content_dir, load_campaign
 from rootoftheworld.worlds.model import Campaign, Room, World
 
 # ---------------------------------------------------------------------------
@@ -61,6 +61,7 @@ def _make_world_data(
     name: str = "The Hamlet of Home",
     theme: str = "cozy",
     intro_text: str = "Welcome.",
+    outro_text: str | None = None,
     rooms: list[dict] | None = None,
     optional: bool = False,
     unlock_after: str | None = None,
@@ -76,6 +77,8 @@ def _make_world_data(
         "intro_text": intro_text,
         "rooms": copy.deepcopy(rooms) if rooms is not None else [dict(_MINIMAL_ROOM)],
     }
+    if outro_text is not None:
+        data["outro_text"] = outro_text
     if optional:
         data["optional"] = optional
     if unlock_after is not None:
@@ -540,3 +543,42 @@ class TestMultiPhaseEnemy:
         assert challenges[1].id == "phase2"
         assert challenges[1].is_finisher is True
         assert challenges[1].finisher_min_stages == 2
+
+
+# ---------------------------------------------------------------------------
+# 9. outro_text loading
+# ---------------------------------------------------------------------------
+
+
+class TestOutroText:
+    def test_outro_text_loaded_from_yaml(self, tmp_path: Path) -> None:
+        """outro_text present in YAML is read onto the World dataclass."""
+        _write_world(
+            tmp_path,
+            "world1.yaml",
+            _make_world_data(outro_text="The dust settles."),
+        )
+        campaign = load_campaign(tmp_path)
+        assert campaign.worlds[0].outro_text == "The dust settles."
+
+    def test_missing_outro_text_defaults_to_empty(self, tmp_path: Path) -> None:
+        """Worlds without outro_text in YAML produce an empty string, not an error."""
+        _write_world(tmp_path, "world1.yaml", _make_world_data())
+        campaign = load_campaign(tmp_path)
+        # _make_world_data does NOT include outro_text key → defaults to "".
+        assert campaign.worlds[0].outro_text == ""
+
+    def test_campaign_worlds_1_2_3_have_nonempty_outro_text(self) -> None:
+        """Each of world1, world2, world3 in the bundled content has a non-empty outro_text."""
+        worlds_dir = content_dir() / "worlds"
+        if not worlds_dir.exists():
+            pytest.skip("Bundled content/worlds not present in this environment")
+        campaign = load_campaign(worlds_dir)
+        campaign_worlds = campaign.campaign_worlds
+        # Worlds are sorted by index; campaign worlds 1–3 are the first three.
+        ids_with_expected_outro = {"world1", "world2", "world3"}
+        found = {w.id: w.outro_text for w in campaign_worlds if w.id in ids_with_expected_outro}
+        for world_id, outro in found.items():
+            assert (
+                outro.strip()
+            ), f"{world_id}.yaml has an empty outro_text — populate it in the YAML"
