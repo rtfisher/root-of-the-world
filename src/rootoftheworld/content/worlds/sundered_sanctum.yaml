@@ -1,0 +1,215 @@
+id: sundered_sanctum
+index: 5
+optional: true
+unlock_after: world4
+name: The Sundered Sanctum
+theme: regex mastery
+intro_text: |
+  Below the deepest root, where no path should reach, the Sanctum waits.
+  The First Wizard has spoken his broken pattern here since before the World fell —
+  the same substitution, the same mistake, over and over in the dark.
+  He does not wish to be destroyed. He wishes to be corrected.
+  Bring the right pattern. Speak it clean.
+
+rooms:
+  - id: ss_r1
+    name: The Antechamber of Broken Patterns
+    description: |
+      Walls inscribed with malformed regular expressions. Fragments of ERE
+      and BRE overlap and contradict. The ward-beasts here are made of noise.
+    enemy:
+      id: pattern_wraith
+      name: The Pattern-Wraith
+      max_hp: 120
+      is_boss: false
+      ascii_art: |
+        .[^e]+.
+        WRAITH
+        .(err).
+      intro_text: |
+        A shape made of failed matches drifts from the inscription-covered walls.
+        It speaks in broken regex. Only clean patterns will dissolve it.
+      defeat_text: |
+        The Wraith collapses into correctly matched lines. The antechamber stills.
+      taunts:
+        - "Your grep is too simple. Try -E for extended patterns."
+        - "Anchors. Do you know anchors?"
+        - "My name ends with 'wraith'. Can you match that?"
+      challenges:
+        - id: ss_r1c1
+          prompt_en: |
+            The file fragments.txt contains many lines. Use grep with extended
+            regex (-E) to find all lines that contain a digit followed by a letter.
+            The Pattern-Wraith's weakness is hidden in those lines.
+          difficulty: 3
+          start_cwd: /home/sojourner
+          canonical: "grep -E '[0-9][a-z]' fragments.txt"
+          hint: "grep -E enables extended regex. [0-9][a-z] matches digit then lowercase."
+          required_tokens:
+            - {kind: flag, value: "-E", description: "use -E for extended regular expressions"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  fragments.txt: "plainword\n3a-fragment\nno-digits\n7x-mark\nclean\n"
+          goal:
+            type: all_of
+            goals:
+              - {type: stdout_contains, substring: "3a-fragment"}
+              - {type: stdout_contains, substring: "7x-mark"}
+
+        - id: ss_r1c2
+          prompt_en: |
+            Use sed to replace every occurrence of "err" with "ok" in the file
+            errors.txt and print the corrected output. The Wraith cannot survive
+            having its errors renamed.
+          difficulty: 3
+          start_cwd: /home/sojourner
+          canonical: "cat errors.txt | sed 's/err/ok/g'"
+          hint: "Pipe cat into sed 's/old/new/g' to process the file."
+          required_tokens:
+            - {kind: pipe, description: "pipe the file content into sed"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  errors.txt: "err in line one\nall err all err\nclean line\n"
+          goal:
+            type: all_of
+            goals:
+              - {type: stdout_contains, substring: "ok in line one"}
+              - {type: stdout_contains, substring: "all ok all ok"}
+
+        - id: ss_r1c3
+          prompt_en: |
+            Use awk to print only the second field from each line of data.csv,
+            where fields are separated by commas. The Wraith's true form is
+            always in the second column.
+          difficulty: 3
+          start_cwd: /home/sojourner
+          canonical: "cat data.csv | awk -F , '{ print $2 }'"
+          hint: "Pipe cat into awk -F ',' '{ print $2 }' to extract the second field."
+          required_tokens:
+            - {kind: pipe, description: "pipe the file into awk"}
+            - {kind: flag, value: "-F", description: "use -F to set the field separator"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  data.csv: "alpha,beta,gamma\none,two,three\nred,green,blue\n"
+          goal:
+            type: stdout_lines_equal
+            lines: ["beta", "two", "green"]
+            ordered: true
+
+  - id: ss_r2
+    name: The Hall of the First Wizard
+    description: |
+      He is here. The First Wizard who broke the World with a single wrong pattern.
+      He does not fight — he re-performs the mistake, endlessly, hoping someone will
+      finally correct him. The resolution is redemption, not defeat.
+    enemy:
+      id: first_wizard
+      name: The First Wizard
+      max_hp: 200
+      is_boss: true
+      resolution: redemption
+      ascii_art: |
+        ^(.*)$
+        |1WIZD|
+        ^(.*)$
+      intro_text: |
+        He turns to face you. He is older than the error itself — the First Wizard,
+        who reached for a pattern that would name everything and instead broke the
+        Root. He has been re-speaking the wrong substitution here since before
+        memory. His eyes are very tired.
+        "Show me," he says. "Show me the right form. I cannot see it anymore."
+        He is not an enemy. He is a test.
+      defeat_text: |
+        He does not fall. He stills.
+        "...so," he says, fading, "restraint was the missing flag all along."
+        And then, almost kindly: "Speak cleanly, Sojourner. Cleaner than I did."
+        The broken word closes like a wound knitting clean. The Root holds.
+      taunts:
+        - "My pattern matches everything. That is the error — do you see it?"
+        - "s/.*// — what does that do? Think carefully."
+        - "The correct substitution is narrow. Mine was too wide."
+      challenges:
+        - id: ss_r2c1
+          prompt_en: |
+            The First Wizard's first error: he used grep without anchoring his
+            pattern, matching too broadly. Find only lines in his_words.txt that
+            start with "the" using an anchored extended regex.
+          difficulty: 4
+          start_cwd: /home/sojourner
+          canonical: "grep -E '^the' his_words.txt"
+          hint: "Use -E with the ^ anchor to match only lines beginning with 'the'."
+          required_tokens:
+            - {kind: flag, value: "-E", description: "use -E for extended regex"}
+            - {kind: substring, value: "^", description: "anchor the pattern to the line start"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  his_words.txt: "the root endures\nand the branch\nthe flame\nbeyond the veil\n"
+          goal:
+            type: stdout_lines_equal
+            lines: ["the root endures", "the flame"]
+            ordered: true
+
+        - id: ss_r2c2
+          prompt_en: |
+            The Wizard's second error: a sed substitution that replaces everything
+            on each line. Correct it — pipe his_words.txt through sed, replacing
+            only the word "root" with "branch" globally. Precision, not erasure.
+          difficulty: 4
+          start_cwd: /home/sojourner
+          canonical: "cat his_words.txt | sed 's/root/branch/g'"
+          hint: "cat then sed 's/root/branch/g' replaces only the target word."
+          required_tokens:
+            - {kind: pipe, description: "pipe into sed"}
+            - {kind: command, value: "sed", description: "use sed for substitution"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  his_words.txt: "the root endures\nthe root remembers\nthe branch holds\n"
+          goal:
+            type: all_of
+            goals:
+              - {type: stdout_contains, substring: "the branch endures"}
+              - {type: stdout_contains, substring: "the branch remembers"}
+              - {type: stdout_contains, substring: "the branch holds"}
+
+        - id: ss_r2c3
+          prompt_en: |
+            The redemption finisher. The First Wizard's final broken pattern turns
+            every line to silence — s/.*// deletes everything. Correct it:
+            pipe incantation.txt through sed to replace only the word "broken"
+            with "whole", then through grep to show only lines containing "whole".
+            Two stages, minimum. Speak the corrected pattern. Set him free.
+          difficulty: 5
+          start_cwd: /home/sojourner
+          canonical: "cat incantation.txt | sed 's/broken/whole/g' | grep whole"
+          hint: "Pipe cat into sed 's/broken/whole/g' then grep to filter."
+          is_finisher: true
+          finisher_min_stages: 2
+          required_tokens:
+            - {kind: pipe, description: "chain commands with pipes"}
+            - {kind: command, value: "sed", description: "use sed to correct the pattern"}
+            - {kind: command, value: "grep", description: "use grep to filter the result"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  incantation.txt: |
+                    the root was broken once
+                    the branch was broken twice
+                    but the word holds whole
+                    and the broken may be healed
+          goal:
+            type: all_of
+            goals:
+              - {type: stdout_contains, substring: "the root was whole once"}
+              - {type: stdout_contains, substring: "the branch was whole twice"}
+              - {type: stdout_contains, substring: "the whole may be healed"}

@@ -1,0 +1,46 @@
+# The help screen, reachable via `help` or `?` from the title screen, the idle
+# prompt, and mid-encounter. Consulting it is a meta-command: it costs nothing
+# (INITIATIVE pauses while it is open).
+#
+# Lines are kept to ≤ 56 chars to fit cleanly inside the bordered modal. The
+# modal supplies its own border + close hint, so no ASCII box borders here.
+help_screen: |
+  HELP — the Apprentice's Field Notes
+
+  HOW TO PLAY
+    The LEFT panel names your task in plain English.
+    Type a command on the RIGHT that ACCOMPLISHES it,
+    then press Enter to cast. Any correct form counts —
+    there's rarely just one answer. Cast cleanly (the
+    idiomatic form) to strike harder.
+
+  THE FIGHT
+    • A correct command lands a hit.
+      Faster cast = more damage.
+    • Armored foes need the right FLAG to pierce them
+      (hidden? `ls -a`. deep copy? `cp -r`).
+      Right idea, wrong flag → only chip damage.
+    • Chain commands with `|` to build a COMBO.
+      A full pipeline can land a FINISHER —
+      the only way to fell a boss.
+    • INITIATIVE is your timer AND your life.
+      It burns while you think; wrong casts burn faster.
+
+  KEYS
+    Enter       cast the command
+    Tab         autocomplete commands, paths, flags
+    ↑ / ↓       walk your command history
+    Ctrl+C      clear the current line
+    Ctrl+Q      quit (works on any screen)
+
+  WORDS THAT AREN'T SPELLS   (free — never cost initiative)
+    help, ?     this screen
+    man <cmd>   a word's true shape and its flags
+    look        describe the room and the foe again
+    quit        leave the World (your progress is kept)
+
+  A WARNING
+    Some words are Forbidden Curses — incantations
+    that unmake. You will know one when you meet it.
+    No real machine is ever harmed; the World is a
+    dream of one.

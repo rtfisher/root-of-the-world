@@ -1,0 +1,257 @@
+# In-game man pages — one stylised paragraph per command.
+# Voice: grave, mythic, teaching. Second-person where natural.
+# Format: {command_name: "text"}
+
+pwd: |
+  pwd — Print Working Directory. You are never lost while you can speak this word.
+  It returns the absolute path of the place where you stand, from root to your
+  current position. No flags are needed; the World speaks plainly when asked
+  where you are. Use it freely. The answer is always honest.
+
+ls: |
+  ls — List. The first act of navigation: to see what shares your space.
+  Without flags, it shows the visible. With -a it shows the hidden — those names
+  that begin with a dot and prefer the shadow. With -l it shows permission, weight,
+  and time. Combine flags freely: -la shows all entries in long form;
+  -lt sorts by time; -r reverses order; -R descends into every subdirectory.
+  You cannot fight what you cannot see. Always ls first.
+
+cd: |
+  cd — Change Directory. You move through the World by speaking this word followed
+  by your destination: an absolute path, a relative step, or .. to step back toward
+  the root. Without an argument it returns you home. The shell remembers where you
+  were; cd merely decides where you are. Choose carefully — some doors do not
+  open from the other side.
+
+mkdir: |
+  mkdir — Make Directory. You declare a new place into being. Give it a name and it
+  will hold what you put there. With -p, you may declare an entire chain of nested
+  places at once, and the parents will be made without complaint even if they already
+  exist. Structure is a shield; declare it early and declare it deep.
+
+touch: |
+  touch — Create or Update. Spoken over a name that does not yet exist, touch
+  breathes a new empty file into being. Spoken over a file already present, it
+  merely updates its timestamp. It is the quietest creative act in the shell —
+  no content, just existence. The file is there now. That is sometimes enough.
+
+cat: |
+  cat — Concatenate and Print. The most forthcoming of commands: it opens a file and
+  speaks its contents aloud to your screen. Give it several files and it reads them
+  in order, joined without pause. Give it nothing and it reads from whatever has been
+  piped into it. It is the first command of every pipeline that needs to read from a
+  file; without cat, the stream has no mouth.
+
+cp: |
+  cp — Copy. What was in one place is now in two. The original is untouched; the copy
+  is whole and independent. With -r, entire directories are reproduced faithfully,
+  every nested file and subdirectory. Without -r, directories refuse to be copied —
+  they are too heavy. The World does not charge for copies, but it does demand
+  you be precise about where the copy lands.
+
+mv: |
+  mv — Move. What was here is now there, and here is empty. Unlike cp, mv leaves
+  no double; the file or directory travels. When source and destination share a
+  parent, mv is a rename. When they do not, it is relocation. Use it carefully
+  around ward-beasts — moving the wrong thing can arm them.
+
+rm: |
+  rm — Remove. Permanent erasure. There is no undo in the World; rm speaks and the
+  file is gone. With -r it will descend into directories and unmake everything it
+  finds. With -f it will not complain about missing targets. Speak it only with
+  intent. The curse-forms of rm — those aimed at / or * — are warded against:
+  the World declines to honor them, but the attempt costs you dearly.
+
+grep: |
+  grep — Global Regular Expression Print. It reads a stream of lines and returns
+  only those that match a pattern. With -v it inverts: you see only lines that
+  do NOT match. With -i the match ignores case; with -n it prefixes line numbers;
+  with -c it counts instead of printing. With -E it accepts Extended Regular
+  Expressions, which are more powerful and more readable. grep is the essential
+  filter of the pipeline; nothing else selects with such precision.
+
+wc: |
+  wc — Word Count. It measures what has been spoken: with -l it counts lines,
+  with -w it counts whitespace-separated words, with -c it counts bytes.
+  Without flags it reports all three at once. Pipe text to it or give it a file;
+  it answers without opinion. In the Tangled Forest, counting is survival — you
+  cannot know whether you have found all the threats until you know how many there are.
+
+sort: |
+  sort — Sort Lines. It takes lines in any order and returns them in the order
+  the World considers natural: alphabetical by default. With -n it sorts numerically;
+  with -r it reverses; with -u it collapses identical lines to one. sort is almost
+  always paired with uniq — sort first so that duplicates are adjacent,
+  then uniq can find them. Together they are the tools of clarification.
+
+uniq: |
+  uniq — Filter Adjacent Duplicates. Given sorted input, it removes lines that
+  repeat consecutively. With -c it prefixes each unique line with its count;
+  with -d it shows only the lines that appeared more than once. uniq works on
+  adjacency — sort your input first or it will miss non-adjacent duplicates.
+  The combination sort | uniq is one of the oldest incantations in the shell.
+
+head: |
+  head — First Lines. It shows the beginning. Without flags it prints the first ten
+  lines of its input; with -n N it prints the first N. Give it a file or pipe text
+  to it. The beginning is often all you need: logs begin with the oldest entries,
+  sorted lists begin with the smallest, and the ward-beast's weakness is usually
+  declared on the first line of its manifest.
+
+tail: |
+  tail — Last Lines. The mirror of head. It shows the end — the last ten lines
+  by default, or the last N with -n N. Logs are most dangerous at the tail;
+  errors accumulate at the bottom. In the Tangled Forest, the ward-beast's true
+  name is often the last word spoken, and tail finds it quickly.
+
+cut: |
+  cut — Extract Fields or Characters. Given a delimiter with -d and a field number
+  with -f, it extracts that field from each line. With -c and a range it extracts
+  character positions. The default delimiter is a tab. cut is the scalpel of the
+  pipeline — precise, surgical, uninterested in anything outside the specified range.
+  Use it to extract the column that matters and discard the rest.
+
+echo: |
+  echo — Write Arguments to Output. It speaks whatever you give it, then adds a
+  newline. With -n it suppresses the newline. echo is the simplest source of text
+  in a pipeline: it needs no input, asks no permission, and lies about nothing.
+  Combined with a redirect (>) it can write to files. In the World, echo is also
+  the test of your voice — if echo works, the pipeline is open.
+
+tar: |
+  tar — Tape Archive. It packs files into a single archive or unpacks them out.
+  The flags determine everything: -c creates, -x extracts, -t lists, -z applies
+  gzip compression, -f names the archive file. They are usually combined: -czf
+  to create a compressed archive, -xzf to extract one, -tzf to list one.
+  The Iron Mountain's vault-beasts live inside archives; you must know both
+  how to seal and how to open.
+
+gzip: |
+  gzip — Compress a File. It takes a file and marks it as compressed, renaming it
+  with a .gz suffix. No real codec runs in the World's sandbox — compression is a
+  metadata act, not a transformation. The file is still readable by its new name;
+  gunzip reverses the act. Compressed files travel more easily and occupy
+  the archive layer beneath the surface of the filesystem.
+
+gunzip: |
+  gunzip — Decompress a File. It reverses gzip: removes the .gz suffix and clears
+  the compression flag. In the World's sandbox this is again a metadata act.
+  A file must have been gzipped — either by the gzip command or because its name
+  ends in .gz — for gunzip to accept it. Attempting to decompress a plain file
+  earns a polite refusal.
+
+find: |
+  find — Search the Directory Tree. Starting from a path (default: the current
+  directory), it walks every subdirectory and reports what it finds. With -name
+  and a glob pattern it filters by filename; with -type f it finds only files,
+  -type d only directories. With -exec ... {} \; it runs a command on each match.
+  In the Iron Mountain, find is the only tool that can trace the ward-beast through
+  every nested layer of the directory tree.
+
+chmod: |
+  chmod — Change File Mode. It sets permission bits — who may read, write, or
+  execute a given node. Accept an octal number (755, 644, 700) or a symbolic
+  clause (+x, u+rw, go-w, a=rx). With -R it descends into directories. In the
+  World, permissions are armour and keys: the ward-beasts of the Iron Mountain
+  wear them; the right chmod is the key that removes the armour.
+
+du: |
+  du — Disk Usage. It measures how much space a file or directory tree occupies.
+  With -h the numbers are human-readable (K, M, G); with -s only a single summary
+  line is emitted per argument rather than one line per file. In the World's sandbox
+  sizes reflect the content of files, not filesystem block alignment. du -sh is
+  the quickest way to weigh a directory.
+
+ln: |
+  ln — Link. It creates a reference to an existing file. With -s it creates a
+  symbolic link — a new name that points to the original path as a string, resolved
+  at access time. Without -s it creates a hard link — an independent node that
+  copies the content (cosmetically sharing a link count). Symbolic links are
+  the teaching form here: they let you name the same place twice, which is useful
+  when the right path is long and the ward-beast blocks the direct road.
+
+ps: |
+  ps — Process Status. It reads the living process table and prints every daemon
+  that currently breathes: PID, state, niceness, and command line. In the Daemon
+  Grove, ps is the first act of any hunt — you must see the creature before you
+  can name it, and you must name it before you can kill it. Flags like -e, a, or
+  x are accepted and show the full table; in the sandbox they are equivalent
+  since all processes are already visible.
+
+kill: |
+  kill — Send a Signal. The basic act of process management: you name a PID and
+  a signal, and the signal is delivered. The default signal is SIGTERM — a polite
+  request to stop. With -9 (or -KILL or -SIGKILL) you send SIGKILL, which cannot
+  be ignored by any process. The Daemon-Dragon ignores SIGTERM and SIGINT; it
+  yields only to -9. Note: kill -9 1 is a forbidden curse — the World wards PID 1.
+
+pgrep: |
+  pgrep — Find Process by Name. It searches the process table for processes whose
+  command line contains a given pattern and prints their PIDs, one per line.
+  It exits with code 1 when nothing matches, 0 when at least one process matches.
+  In the Daemon Grove, pgrep is the search step before the kill step — you find
+  the PID, then pipe it to kill. pgrep combined with xargs kill -9 is the finisher's
+  two-stage incantation.
+
+pkill: |
+  pkill — Signal Processes by Name. It combines pgrep and kill: it finds every
+  process whose command matches the given pattern and sends them all a signal.
+  The default signal is SIGTERM; a leading -<SIG> flag changes it (e.g. pkill -9).
+  When no process matches it exits 1. pkill is faster than pgrep+kill for
+  ordinary removal — but in the Dragon's Lair, where you must find and then
+  kill -9, the two-stage pipeline teaches you both steps separately.
+
+nice: |
+  nice — Set Process Priority. It adjusts the scheduling niceness of a process —
+  higher niceness means it yields more readily to other processes. With -n N <pid>
+  it sets the nice value of an already-running process. Without arguments it
+  reports the niceness of all running processes. In the Daemon Grove, nice is
+  the tool of restraint: when a daemon runs too greedily, lower its niceness.
+  It does not kill; it negotiates.
+
+jobs: |
+  jobs — List Background Jobs. It shows every process that is running in the
+  background or has been stopped (by SIGSTOP or job control). Output format:
+  [PID]  STATE  COMMAND. In the World's process model, background processes are
+  spawned with the & operator; jobs lets you see what you have left running.
+  Use fg to bring one forward or bg to resume a stopped one.
+
+fg: |
+  fg — Foreground. It takes a background or stopped process and brings it to the
+  foreground — setting its state to RUNNING and clearing its background flag.
+  Usage: fg <pid>. In the Daemon Grove, fg is used when a process you sent
+  to the background still needs attention. Foreground processes run until they
+  finish or are explicitly stopped; background processes run independently.
+
+bg: |
+  bg — Background. It takes a stopped process (one that received SIGSTOP) and
+  resumes it in the background. Usage: bg <pid>. The process's state becomes
+  RUNNING and its background flag is set. bg is the counterpart of fg — together
+  they are the tools of job control, letting you park a task and return to it.
+  In the Daemon Grove, understanding background vs. foreground is the difference
+  between a daemon and a servant.
+
+sed: |
+  sed — Stream Editor. It reads lines one at a time and applies a script of
+  transformations, then prints the result. The most common script is a substitution:
+  s/pattern/replacement/ replaces the first match on each line; s/pattern/replacement/g
+  replaces all matches. With -n it suppresses default printing; with /address/p it
+  prints only matching lines. In the Sundered Sanctum, sed is the tool of correction —
+  the First Wizard's error was a substitution, and the right sed invocation
+  speaks the correction that sets him free.
+
+awk: |
+  awk — Pattern-Directed Field Processor. It splits each input line into fields
+  (whitespace-separated by default, or by a delimiter set with -F) and applies a
+  program of the form [/pattern/] { action }. The most common action is print —
+  print $1 for the first field, print $2 for the second, print $0 for the whole
+  line. In the Sundered Sanctum, awk extracts and transforms structured data in
+  ways that grep and cut cannot. It is the precise instrument of the second phase.
+
+xargs: |
+  xargs — Build and Execute Command Lines from Standard Input. It reads tokens from
+  its stdin and appends them as arguments to a command that you specify. Without
+  flags it collects all tokens and invokes the command once; with -n N it invokes
+  the command for every N tokens; with -I {} it substitutes each token for {} in
+  the command template. In the Daemon Grove, pgrep ... | xargs kill -9 is the
+  finisher's two-stage form: pgrep finds the PID, xargs delivers it to kill.

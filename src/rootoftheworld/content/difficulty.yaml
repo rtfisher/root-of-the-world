@@ -1,0 +1,24 @@
+# Difficulty profiles — Beginner / Medium / Hard.
+# Mirrors rootoftheworld.combat.difficulty.DEFAULT_PROFILES; edit freely to tune.
+# The player picks a difficulty on the title screen, before the campaign begins.
+
+beginner:
+  torch_multiplier: 1.5          # the flame burns slower — more time to think
+  enemy_hp_multiplier: 0.75      # foes fall sooner
+  player_damage_multiplier: 0.6  # mistakes cost less HP
+  hint_after_chips: 1            # a flag hint after a single chip hit
+  verbose_feedback: true         # detailed "what went wrong" feedback
+
+medium:
+  torch_multiplier: 1.0
+  enemy_hp_multiplier: 1.0
+  player_damage_multiplier: 1.0
+  hint_after_chips: 2
+  verbose_feedback: true
+
+hard:
+  torch_multiplier: 0.7          # the flame burns fast
+  enemy_hp_multiplier: 1.25      # foes are tougher
+  player_damage_multiplier: 1.4  # mistakes bite hard
+  hint_after_chips: 4            # hints are scarce
+  verbose_feedback: false        # terse feedback only

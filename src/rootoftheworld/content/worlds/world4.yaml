@@ -1,0 +1,290 @@
+id: world4
+index: 4
+name: The Daemon Grove
+theme: daemon grove of /proc
+intro_text: |
+  The fourth and deepest branch is /proc — the Grove where processes bloom and die
+  like dark flowers. Every daemon is a ward-beast here; every ward-beast breathes
+  its PID into the air. You will need ps to see them, pgrep to name them,
+  kill to silence them — and for the last one, nothing but kill -9 will do.
+
+rooms:
+  - id: w4r1
+    name: The Spawning Glade
+    description: |
+      Daemon-shapes flicker between the trees. They are visible — if you know
+      how to read the process table. Learn to look before you strike.
+    enemy:
+      id: spawn_wisp
+      name: The Spawn-Wisp
+      max_hp: 100
+      is_boss: false
+      ascii_art: |
+        *-o-*
+        WISP
+        *-o-*
+      intro_text: |
+        A cluster of luminous process-shapes drift through the glade. They have
+        names, and names can be used against them. Learn to read /proc.
+      defeat_text: |
+        The wisps collapse. The glade empties. The /proc table clears.
+      taunts:
+        - "Can you even see me in the process table?"
+        - "My PID is right there. Use ps."
+        - "pgrep — you know that word, don't you?"
+      challenges:
+        - id: w4r1c1
+          prompt_en: |
+            List all running processes. The ward-beast hides in plain sight
+            inside the process table — you must see the whole table to find it.
+          difficulty: 1
+          start_cwd: /proc
+          canonical: "ps"
+          hint: "ps lists the current process table."
+          proc_setup:
+            - {pid: 1200, command: "wisp-keeper --guard", owner: sojourner}
+            - {pid: 1201, command: "torch-bearer"}
+          setup:
+            "/":
+              proc: {}
+              home:
+                sojourner: {}
+          goal:
+            type: stdout_contains
+            substring: "wisp-keeper"
+
+        - id: w4r1c2
+          prompt_en: |
+            Find the PID of the process whose command contains "wisp-keeper".
+            pgrep searches the process table by name.
+          difficulty: 2
+          start_cwd: /proc
+          canonical: "pgrep wisp-keeper"
+          hint: "pgrep <pattern> prints the PIDs of matching processes."
+          proc_setup:
+            - {pid: 1200, command: "wisp-keeper --guard", owner: sojourner}
+            - {pid: 1201, command: "torch-bearer"}
+          setup:
+            "/":
+              proc: {}
+              home:
+                sojourner: {}
+          goal:
+            type: stdout_contains
+            substring: "1200"
+
+        - id: w4r1c3
+          prompt_en: |
+            The process wisp-keeper (PID 1200) has worn out its welcome.
+            Send it a SIGTERM to dismiss it from the grove.
+          difficulty: 2
+          start_cwd: /proc
+          canonical: "kill 1200"
+          hint: "kill <pid> sends SIGTERM to terminate a process."
+          proc_setup:
+            - {pid: 1200, command: "wisp-keeper --guard", owner: sojourner}
+            - {pid: 1201, command: "torch-bearer"}
+          setup:
+            "/":
+              proc: {}
+              home:
+                sojourner: {}
+          goal:
+            type: process_absent
+            pid: 1200
+
+  - id: w4r2
+    name: The Sigil Clearing
+    description: |
+      Deeper in the Grove, the daemons are warded. They ignore polite signals.
+      You must use pgrep to find them and escalate through stronger signals.
+    enemy:
+      id: sigil_daemon
+      name: The Sigil-Daemon
+      max_hp: 140
+      is_boss: false
+      ascii_art: |
+        %%SIG%%
+        DAEMON
+        %%SIG%%
+      intro_text: |
+        The Sigil-Daemon has written its PID into the bark of every tree in the
+        clearing. It ignores SIGTERM — you must find its true PID and send the
+        right signal.
+      defeat_text: |
+        The sigils fade. The Daemon's PID vanishes from the table.
+        The clearing grows quiet.
+      taunts:
+        - "SIGTERM? I ignore that. Try harder."
+        - "Nice values won't save you. Find my real PID first."
+        - "pkill by name, or hunt the PID — your choice."
+      challenges:
+        - id: w4r2c1
+          prompt_en: |
+            The shadow-runner process (PID 2050) has been running too greedily.
+            Lower its niceness to 10 to reduce its priority.
+          difficulty: 3
+          start_cwd: /proc
+          canonical: "nice -n 10 2050"
+          hint: "nice -n <val> <pid> adjusts a process's scheduling priority."
+          required_tokens:
+            - {kind: flag, value: "-n", description: "use -n to set the nice value"}
+          proc_setup:
+            - {pid: 2050, command: "shadow-runner --loop", owner: sojourner, nice: 0}
+            - {pid: 2051, command: "grove-watcher"}
+          setup:
+            "/":
+              proc: {}
+              home:
+                sojourner: {}
+          goal:
+            type: process_alive
+            pid: 2050
+
+        - id: w4r2c2
+          prompt_en: |
+            The process grove-watcher (PID 2051) must go. Use pkill to kill it
+            by name — you do not need to know its PID.
+          difficulty: 3
+          start_cwd: /proc
+          canonical: "pkill grove-watcher"
+          hint: "pkill <pattern> sends SIGTERM to all matching processes."
+          proc_setup:
+            - {pid: 2050, command: "shadow-runner --loop", owner: sojourner}
+            - {pid: 2051, command: "grove-watcher", owner: sojourner}
+          setup:
+            "/":
+              proc: {}
+              home:
+                sojourner: {}
+          goal:
+            type: process_absent
+            pid: 2051
+
+        - id: w4r2c3
+          prompt_en: |
+            The Sigil-Daemon's own process (PID 2050) ignores SIGTERM. It will only
+            yield to SIGKILL — send kill -9 to end it absolutely.
+          difficulty: 4
+          start_cwd: /proc
+          canonical: "kill -9 2050"
+          hint: "kill -9 sends SIGKILL, which cannot be ignored."
+          required_tokens:
+            - {kind: substring, value: "-9", description: "use -9 for SIGKILL"}
+          proc_setup:
+            - {pid: 2050, command: "shadow-runner --loop", owner: sojourner,
+               ignores: [SIGTERM, SIGINT]}
+          setup:
+            "/":
+              proc: {}
+              home:
+                sojourner: {}
+          goal:
+            type: process_absent
+            pid: 2050
+
+  - id: w4r3
+    name: The Dragon's Lair
+    description: |
+      The boss-room. The Daemon-Dragon has nested at the deepest root of /proc.
+      It is deaf to every signal but one. The finisher is a two-stage pipeline
+      that finds the dragon's true PID and kills it absolutely.
+    enemy:
+      id: daemon_dragon
+      name: The Daemon-Dragon
+      max_hp: 250
+      is_boss: true
+      ascii_art: |
+        >======<
+        |DRAGON|
+        >======<
+      intro_text: |
+        The Daemon-Dragon has ruled /proc since the World fell. It spawns endlessly,
+        ignores SIGTERM, ignores SIGINT, and laughs at polite requests. There is
+        only one signal it cannot refuse — and you must find its true PID first.
+        Two acts. One pipeline. No mercy.
+      defeat_text: |
+        The unanswerable signal lands. The Dragon's PID winks out of the table.
+        The Grove of /proc falls quiet for the first time in an age.
+        The World draws a long, slow, whole breath.
+        Far away, the great Tree straightens — all four branches, at once.
+        The normal ending awaits. But below, something is still speaking.
+      taunts:
+        - "SIGTERM? I've been ignoring that since before you were born."
+        - "Find my PID. Then send the one signal I cannot ignore."
+        - "kill -9. You know the words. Say them with a pipe."
+      challenges:
+        - id: w4r3c1
+          prompt_en: |
+            The Daemon-Dragon seethes in the table. List all processes with ps
+            to see its PID clearly before you strike. Do not move without looking.
+          difficulty: 3
+          start_cwd: /proc
+          canonical: "ps"
+          hint: "ps shows all running processes with their PIDs."
+          proc_setup:
+            - {pid: 4912, command: "daemon-dragon --spawn", owner: sojourner,
+               ignores: [SIGTERM, SIGINT]}
+            - {pid: 4913, command: "dragon-spawn-1", owner: sojourner}
+          setup:
+            "/":
+              proc: {}
+              home:
+                sojourner: {}
+          goal:
+            type: stdout_contains
+            substring: "daemon-dragon"
+
+        - id: w4r3c2
+          prompt_en: |
+            The Dragon's spawn (PID 4913) must be cleared first. Kill it with
+            SIGKILL — the Dragon's children inherit its stubbornness.
+          difficulty: 4
+          start_cwd: /proc
+          canonical: "kill -9 4913"
+          hint: "kill -9 <pid> sends SIGKILL — no process can ignore it."
+          required_tokens:
+            - {kind: substring, value: "-9", description: "use -9 for SIGKILL"}
+          proc_setup:
+            - {pid: 4912, command: "daemon-dragon --spawn", owner: sojourner,
+               ignores: [SIGTERM, SIGINT]}
+            - {pid: 4913, command: "dragon-spawn-1", owner: sojourner,
+               ignores: [SIGTERM]}
+          setup:
+            "/":
+              proc: {}
+              home:
+                sojourner: {}
+          goal:
+            type: process_absent
+            pid: 4913
+
+        - id: w4r3c3
+          prompt_en: |
+            The finisher. The Daemon-Dragon (PID 4912) ignores SIGTERM and SIGINT —
+            only SIGKILL can end it. Use pgrep to confirm the dragon's PID, then
+            send kill -9 to the confirmed PID. The unanswerable signal. Speak it now.
+            A two-stage approach earns full honors: find the PID, then strike.
+          difficulty: 5
+          start_cwd: /proc
+          canonical: "pgrep daemon-dragon | xargs kill -9"
+          hint: "Pipe pgrep's output through xargs into kill -9 — find, then strike."
+          is_finisher: true
+          finisher_min_stages: 2
+          required_tokens:
+            - {kind: substring, value: "-9", description: "use -9 for SIGKILL"}
+            - {kind: command, value: "kill", description: "use kill to send the signal"}
+            - {kind: pipe, description: "chain the find and the strike with |"}
+          proc_setup:
+            - {pid: 4912, command: "daemon-dragon --spawn", owner: sojourner,
+               ignores: [SIGTERM, SIGINT]}
+          setup:
+            "/":
+              proc: {}
+              home:
+                sojourner: {}
+          goal:
+            type: all_of
+            goals:
+              - {type: process_absent, pid: 4912}
+              - {type: no_process_matching, pattern: "daemon-dragon"}

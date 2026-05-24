@@ -1,0 +1,27 @@
+# Title screen for Root of the World.
+#
+# The UI renders `title_word` via pyfiglet at a width-checked size (with a
+# plain-text fallback if the terminal is too narrow), places `subtitle` beneath
+# it, then the `body` lines (the schematic broken Tree and the taglines), then
+# `prompts`. `help` / `?` reach the help screen from the title screen too.
+title_word: ROOT
+subtitle: "◇   O F   T H E   W O R L D   ◇"
+
+# The right column is a *schematic* diagram of the World's broken Tree —
+# unnamed nodes (●) joined by clean connectors where the Tree still holds,
+# and dotted connectors (┊) ending in unknowns (?) where it has rotted
+# through. Deliberately abstract: no `bin`, no `etc`, no `ls`. Diagram on a
+# board, not output of the `tree` command. Stored as explicit lines so the
+# art survives YAML's whitespace rules.
+body:
+  - "                                              ●"
+  - "                                       ┌──────┼──────┐"
+  - "                                       │      ┊      ┊"
+  - "          the Tree is broken.          ●      ?      ?"
+  - "          the Root remembers.        ┌─┴─┐"
+  - "          your wits, your Initiative.●   ┊"
+  - "          speak cleanly, Sojourner.       ?"
+
+prompts:
+  - "enter your name to begin"
+  - "type  help  or  ?  at any time — it costs you nothing"

@@ -1,0 +1,275 @@
+id: world2
+index: 2
+name: The Tangled Forest
+theme: tangled forest
+intro_text: |
+  The second branch that failed was the one that reached outward.
+  Here the undergrowth has closed over every path; the ward-beasts are woven
+  from noise and repetition. Plain commands will chip them at best — you must
+  learn to speak in pipelines, to chain one word's breath into another's.
+
+rooms:
+  - id: w2r1
+    name: The Briar Thicket
+    description: |
+      Barbed undergrowth, and within it a creature made of tangled lines.
+      It sheds words constantly. You must count, sort, and sift.
+    enemy:
+      id: briar_wurm
+      name: The Briar-Wurm
+      max_hp: 100
+      is_boss: false
+      ascii_art: |
+        ~-~-~-~
+        |WURM~~
+        ~-~-~-~
+      intro_text: |
+        A rope of barbed darkness uncoils from the undergrowth. It speaks
+        in endless repetition. You will need pipes to answer it.
+      defeat_text: |
+        The tangle goes slack. The undergrowth parts. A path opens.
+      taunts:
+        - "Try that without a pipe, apprentice."
+        - "One word at a time will never cut me."
+        - "I repeat myself forever. Can you count to that?"
+      challenges:
+        - id: w2r1c1
+          prompt_en: |
+            The creature sheds line after line of noise into the file chatter.txt.
+            Count how many lines it contains. The ward yields only to the correct number.
+          difficulty: 1
+          start_cwd: /home/sojourner
+          canonical: "wc -l chatter.txt"
+          hint: "wc -l counts lines in a file."
+          required_tokens:
+            - {kind: flag, value: "-l", description: "use -l to count lines"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  chatter.txt: "line one\nline two\nline three\n"
+          goal:
+            type: stdout_contains
+            substring: "3"
+
+        - id: w2r1c2
+          prompt_en: |
+            The ward-beast has hidden its name among alphabetically disordered words
+            in the file names.txt. Sort them so the pattern becomes clear.
+          difficulty: 2
+          start_cwd: /home/sojourner
+          canonical: "sort names.txt"
+          hint: "sort arranges lines alphabetically."
+          setup:
+            "/":
+              home:
+                sojourner:
+                  names.txt: "cedar\naspen\nbirch\nelm\n"
+          goal:
+            type: stdout_lines_equal
+            lines: ["aspen", "birch", "cedar", "elm"]
+            ordered: true
+
+        - id: w2r1c3
+          prompt_en: |
+            The Briar-Wurm writhes — pipe the contents of spells.txt through grep
+            to find only the lines containing the word "fire". The ward will hold
+            until you filter with a pipe.
+          difficulty: 2
+          start_cwd: /home/sojourner
+          canonical: "cat spells.txt | grep fire"
+          hint: "Use cat to read the file, then pipe to grep to filter lines."
+          required_tokens:
+            - {kind: pipe, description: "use a pipe to connect commands"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  spells.txt: "firestorm\nicewall\nfireball\nstonewall\n"
+          goal:
+            type: all_of
+            goals:
+              - {type: stdout_contains, substring: "firestorm"}
+              - {type: stdout_contains, substring: "fireball"}
+
+  - id: w2r2
+    name: The Echo Chamber
+    description: |
+      A hollow in the rock where every sound repeats. The creature here
+      feeds on duplication. Pipes are your weapon — three stages to silence it.
+    enemy:
+      id: echo_specter
+      name: The Echo-Spectre
+      max_hp: 130
+      is_boss: false
+      ascii_art: |
+        )))O(((
+        (SPECTR)
+        )))O(((
+      intro_text: |
+        Voices overlap and repeat. The Echo-Spectre forms from the noise —
+        a boss of repetition that only a three-stage pipeline can unweave.
+      defeat_text: |
+        The echoes die. The chamber exhales once, cleanly, and falls silent.
+      taunts:
+        - "You need three commands at once. Can you chain them?"
+        - "Duplicates protect me. Remove them — if you can."
+        - "Sort first. Then deduplicate. Then count. Three steps, apprentice."
+      challenges:
+        - id: w2r2c1
+          prompt_en: |
+            Find every unique word in words.txt. Pipe the file through sort
+            and then uniq to strip duplicates. The Spectre weakens when repetition
+            is removed.
+          difficulty: 3
+          start_cwd: /home/sojourner
+          canonical: "cat words.txt | sort | uniq"
+          hint: "sort then uniq removes duplicate adjacent lines."
+          required_tokens:
+            - {kind: pipe, description: "use pipes to chain commands"}
+            - {kind: min_stages, value: "3", description: "use at least three pipeline stages"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  words.txt: "oak\npine\noak\nelm\npine\nelm\noak\n"
+          goal:
+            type: stdout_lines_equal
+            lines: ["elm", "oak", "pine"]
+            ordered: false
+
+        - id: w2r2c2
+          prompt_en: |
+            Print only the first three lines of the file chronicle.txt.
+            The Spectre's past is long but its weakness lies in the beginning.
+          difficulty: 2
+          start_cwd: /home/sojourner
+          canonical: "head -n 3 chronicle.txt"
+          hint: "head -n N prints the first N lines."
+          required_tokens:
+            - {kind: flag, value: "-n", description: "use -n to specify line count"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  chronicle.txt: "first\nsecond\nthird\nfourth\nfifth\n"
+          goal:
+            type: stdout_lines_equal
+            lines: ["first", "second", "third"]
+            ordered: true
+
+        - id: w2r2c3
+          prompt_en: |
+            The finisher — silence the Echo-Spectre completely. Pipe chronicle.txt
+            through sort, then uniq, then wc -l to count the unique lines.
+            Three stages, minimum. The Spectre dissolves when its count is spoken.
+          difficulty: 4
+          start_cwd: /home/sojourner
+          canonical: "cat chronicle.txt | sort | uniq | wc -l"
+          hint: "Chain cat, sort, uniq, and wc -l with pipes."
+          is_finisher: true
+          finisher_min_stages: 3
+          required_tokens:
+            - {kind: pipe, description: "use pipes to chain commands"}
+            - {kind: min_stages, value: "3", description: "use at least three pipeline stages"}
+            - {kind: flag, value: "-l", description: "use -l with wc to count lines"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  chronicle.txt: "ash\nbirch\nash\ncedar\nbirch\ncedar\nelm\n"
+          goal:
+            type: stdout_contains
+            substring: "4"
+
+  - id: w2r3
+    name: The Whispering Canopy
+    description: |
+      The boss-room. The canopy seethes with something vast and patient.
+      The Vine-Tyrant requires precision — extract, filter, and count.
+    enemy:
+      id: vine_tyrant
+      name: The Vine-Tyrant
+      max_hp: 180
+      is_boss: true
+      ascii_art: |
+        |***|*|
+        |TYRANT|
+        |*|***|
+      intro_text: |
+        The canopy drops. The Vine-Tyrant has waited here since the first
+        branch fell — coiled and patient, feeding on disorder. Only a
+        pipeline of three or more true stages can reach its heart.
+      defeat_text: |
+        The vines go limp. Light falls through the canopy for the first time
+        in an age. A second branch of the great Tree straightens.
+      taunts:
+        - "Cut one vine and two grow back. You need all stages at once."
+        - "My name is in that file — if you can extract the right field."
+        - "Count my roots. Sort them. Find the one that stands alone."
+      challenges:
+        - id: w2r3c1
+          prompt_en: |
+            The file creatures.csv holds names and types separated by commas.
+            Extract only the first field (the name) from each line using cut.
+          difficulty: 3
+          start_cwd: /home/sojourner
+          canonical: "cut -d , -f 1 creatures.csv"
+          hint: "cut -d ',' -f 1 extracts the first comma-separated field."
+          required_tokens:
+            - {kind: flag, value: "-d", description: "use -d to set the delimiter"}
+            - {kind: flag, value: "-f", description: "use -f to select a field"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  creatures.csv: "vine-tyrant,boss\nbriar-wurm,minion\necho-specter,minion\n"
+          goal:
+            type: stdout_lines_equal
+            lines: ["vine-tyrant", "briar-wurm", "echo-specter"]
+            ordered: true
+
+        - id: w2r3c2
+          prompt_en: |
+            Find lines in the log.txt that do NOT contain the word "error".
+            The Tyrant hides in the clean lines — invert the filter.
+          difficulty: 3
+          start_cwd: /home/sojourner
+          canonical: "grep -v error log.txt"
+          hint: "grep -v inverts the match — prints lines that do NOT match."
+          required_tokens:
+            - {kind: flag, value: "-v", description: "use -v to invert the grep match"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  log.txt: "all clear\nerror: root failure\nall clear\nerror: branch lost\nquiet hour\n"
+          goal:
+            type: stdout_lines_equal
+            lines: ["all clear", "all clear", "quiet hour"]
+            ordered: true
+
+        - id: w2r3c3
+          prompt_en: |
+            The finisher — speak the Vine-Tyrant's true name. Pipe log.txt through
+            grep -v to remove error lines, sort the remainder, and then pass to
+            uniq to collapse repeats. Three stages minimum. Speak it in one breath.
+          difficulty: 5
+          start_cwd: /home/sojourner
+          canonical: "cat log.txt | grep -v error | sort | uniq"
+          hint: "Chain cat, grep -v, sort, and uniq with pipes."
+          is_finisher: true
+          finisher_min_stages: 3
+          required_tokens:
+            - {kind: pipe, description: "chain commands with pipes"}
+            - {kind: min_stages, value: "3", description: "use at least three pipeline stages"}
+            - {kind: flag, value: "-v", description: "use -v to filter out errors"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  log.txt: "all clear\nerror: root failure\nall clear\nerror: branch lost\nquiet hour\n"
+          goal:
+            type: stdout_lines_equal
+            lines: ["all clear", "quiet hour"]
+            ordered: true

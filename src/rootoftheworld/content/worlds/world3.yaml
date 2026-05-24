@@ -1,0 +1,299 @@
+id: world3
+index: 3
+name: The Iron Mountain
+theme: iron mountain
+intro_text: |
+  The third branch to fail was the one that bore the weight of memory.
+  The Iron Mountain keeps its secrets in archives and locks; its ward-beasts
+  are armoured in permissions and compressed in sealed vaults.
+  You will need the archive commands, the permission rites, and the linking arts
+  to ascend to its summit.
+
+rooms:
+  - id: w3r1
+    name: The Sealed Vault
+    description: |
+      The vault mouth is sealed with compressed archives. Nothing enters
+      or leaves without the tar rites. The ward-beast here wears archive armour.
+    enemy:
+      id: vault_shade
+      name: The Vault-Shade
+      max_hp: 110
+      is_boss: false
+      ascii_art: |
+        [=====]
+        |SHADE|
+        [=====]
+      intro_text: |
+        The vault door shudders. The Vault-Shade emerges, wrapped in the
+        skins of a thousand sealed archives. It cannot be touched until
+        you learn to pack and unpack the mountain's secrets.
+      defeat_text: |
+        The archive splits open. The Shade dissipates in a cloud of freed files.
+      taunts:
+        - "You cannot reach me through all these layers."
+        - "Pack first. Then find. Then fix permissions. Can you do all three?"
+        - "I am compressed. Are you?"
+      challenges:
+        - id: w3r1c1
+          prompt_en: |
+            Archive the files scroll.txt and rune.txt into a single compressed
+            archive called relics.tar.gz. Use the flags for create, gzip, and file.
+          difficulty: 2
+          start_cwd: /home/sojourner
+          canonical: "tar -czf relics.tar.gz scroll.txt rune.txt"
+          hint: "tar -czf archive.tar.gz file1 file2 creates a gzipped archive."
+          required_tokens:
+            - {kind: flag, value: "-c", description: "use -c to create an archive"}
+            - {kind: flag, value: "-z", description: "use -z for gzip compression"}
+            - {kind: flag, value: "-f", description: "use -f to name the archive file"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  scroll.txt: "ancient scroll"
+                  rune.txt: "carved rune"
+          goal:
+            type: archive_contains
+            path: /home/sojourner/relics.tar.gz
+            names: ["home/sojourner/scroll.txt", "home/sojourner/rune.txt"]
+
+        - id: w3r1c2
+          prompt_en: |
+            Find all files in the workshop/ directory tree whose names end with .log.
+            The ward-beast leaves traces — discover them all.
+          difficulty: 2
+          start_cwd: /home/sojourner
+          canonical: "find workshop -name '*.log'"
+          hint: "find <dir> -name '*.log' locates files matching the glob."
+          required_tokens:
+            - {kind: flag, value: "-name", description: "use -name to match by filename"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  workshop:
+                    forge.log: "forge entry"
+                    notes.txt: "workshop notes"
+                    inner:
+                      smelter.log: "smelter entry"
+          goal:
+            type: all_of
+            goals:
+              - {type: stdout_contains, substring: "forge.log"}
+              - {type: stdout_contains, substring: "smelter.log"}
+
+        - id: w3r1c3
+          prompt_en: |
+            The file ritual.sh needs to be executable. Grant it execute permission
+            for all — owner, group, and others.
+          difficulty: 2
+          start_cwd: /home/sojourner
+          canonical: "chmod +x ritual.sh"
+          hint: "chmod +x makes a file executable for everyone."
+          required_tokens:
+            - {kind: substring, value: "+x", description: "use +x to grant execute permission"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  ritual.sh: {content: "#!/bin/sh\necho cast", mode: 0644}
+          goal:
+            type: node_mode_is
+            path: /home/sojourner/ritual.sh
+            mode: 0755
+
+  - id: w3r2
+    name: The Permission Gates
+    description: |
+      Locked behind layers of wrong permissions. Nothing executes that is
+      not marked executable; nothing is safe that is world-writable.
+    enemy:
+      id: lock_wraith
+      name: The Lock-Wraith
+      max_hp: 130
+      is_boss: false
+      ascii_art: |
+        [rwx]-
+        LKWRT|
+        [---]-
+      intro_text: |
+        The Lock-Wraith guards the Permission Gates. Its armour is set to 000 —
+        utterly closed. You must use chmod and ln to break through.
+      defeat_text: |
+        The permissions reset. The gates open. The Wraith evaporates.
+      taunts:
+        - "No execute bit, no entry."
+        - "You need more than one flag for this lock."
+        - "Symbolic links — do you know them?"
+      challenges:
+        - id: w3r2c1
+          prompt_en: |
+            Create a symbolic link called current that points to the directory
+            versions/stable/. Links let you reach the past from the present.
+          difficulty: 3
+          start_cwd: /home/sojourner
+          canonical: "ln -s versions/stable current"
+          hint: "ln -s target linkname creates a symbolic link."
+          required_tokens:
+            - {kind: flag, value: "-s", description: "use -s to create a symbolic link"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  versions:
+                    stable:
+                      release.txt: "v1.0"
+          goal:
+            type: file_exists
+            path: /home/sojourner/current
+
+        - id: w3r2c2
+          prompt_en: |
+            Lock down the directory secrets/ so that only the owner can read,
+            write, or execute it. Set mode 700 — no access for group or others.
+          difficulty: 3
+          start_cwd: /home/sojourner
+          canonical: "chmod 700 secrets"
+          hint: "chmod 700 grants rwx to owner only."
+          setup:
+            "/":
+              home:
+                sojourner:
+                  secrets: {}
+          goal:
+            type: node_mode_is
+            path: /home/sojourner/secrets
+            mode: 0700
+
+        - id: w3r2c3
+          prompt_en: |
+            Discover the total disk usage of the data/ directory in human-readable
+            form, summarised to one line. du can tell you the weight of secrets.
+          difficulty: 2
+          start_cwd: /home/sojourner
+          canonical: "du -sh data"
+          hint: "du -sh <dir> prints a human-readable summary for a directory."
+          required_tokens:
+            - {kind: flag, value: "-s", description: "use -s to summarise to one line"}
+            - {kind: flag, value: "-h", description: "use -h for human-readable output"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  data:
+                    a.txt: "contents a"
+                    b.txt: "contents b"
+          goal:
+            type: stdout_contains
+            substring: "/home/sojourner/data"
+
+  - id: w3r3
+    name: The Summit Forge
+    description: |
+      The boss-room. The Iron-Smith stands at the peak, wrapped in archives
+      and guarded by permissions. It requires a full ritual of tar, find, and chmod.
+    enemy:
+      id: iron_smith
+      name: The Iron-Smith
+      max_hp: 200
+      is_boss: true
+      ascii_art: |
+        (======)
+        ( SMTH )
+        (======)
+      intro_text: |
+        The Iron-Smith has sealed itself inside a layered vault at the mountain's
+        summit. It cannot be harmed until you have packed its relics, found its
+        traces, and re-sealed what it has broken. Three phases — each demands
+        its own rite.
+      defeat_text: |
+        The forge-fire dies. The Iron-Smith crumbles into clean ore.
+        The third branch of the great Tree straightens with a sound like
+        a bell struck once, perfectly.
+      taunts:
+        - "Pack it first. Then find what leaked. Then fix what is broken."
+        - "An archive without gzip is half a rite."
+        - "The last act requires a pipe and the find command. Are you ready?"
+      challenges:
+        - id: w3r3c1
+          prompt_en: |
+            Archive the entire forge/ directory into forge-backup.tar.gz. Use
+            create, gzip, and file flags — all three must be present.
+          difficulty: 4
+          start_cwd: /home/sojourner
+          canonical: "tar -czf forge-backup.tar.gz forge"
+          hint: "tar -czf archive.tar.gz dir archives the directory."
+          required_tokens:
+            - {kind: flag, value: "-c", description: "use -c to create"}
+            - {kind: flag, value: "-z", description: "use -z for gzip"}
+            - {kind: flag, value: "-f", description: "use -f for the filename"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  forge:
+                    blueprint.txt: "the design"
+                    parts:
+                      gear.txt: "a gear"
+          goal:
+            type: archive_contains
+            path: /home/sojourner/forge-backup.tar.gz
+            names:
+              - "home/sojourner/forge"
+              - "home/sojourner/forge/blueprint.txt"
+              - "home/sojourner/forge/parts"
+              - "home/sojourner/forge/parts/gear.txt"
+
+        - id: w3r3c2
+          prompt_en: |
+            Use find to locate all plain files (type f) inside the ruins/ directory.
+            The Iron-Smith's traces are scattered — you must list every file,
+            not every directory.
+          difficulty: 4
+          start_cwd: /home/sojourner
+          canonical: "find ruins -type f"
+          hint: "find <dir> -type f finds only regular files."
+          required_tokens:
+            - {kind: flag, value: "-type", description: "use -type f to find only files"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  ruins:
+                    fragment.txt: "a fragment"
+                    chamber:
+                      inscription.txt: "an inscription"
+          goal:
+            type: all_of
+            goals:
+              - {type: stdout_contains, substring: "fragment.txt"}
+              - {type: stdout_contains, substring: "inscription.txt"}
+
+        - id: w3r3c3
+          prompt_en: |
+            The finisher. The Iron-Smith's final seal: find all .sh files in the
+            scripts/ directory, pipe them through xargs to chmod them executable.
+            The pipeline must chain find and chmod in two or more stages.
+          difficulty: 5
+          start_cwd: /home/sojourner
+          canonical: "find scripts -name '*.sh' | xargs chmod +x"
+          hint: "find piped to xargs chmod +x makes all found .sh files executable."
+          is_finisher: true
+          finisher_min_stages: 2
+          required_tokens:
+            - {kind: pipe, description: "chain commands with a pipe"}
+            - {kind: command, value: "find", description: "use find to locate files"}
+            - {kind: substring, value: "+x", description: "use +x to grant execute permission"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  scripts:
+                    cast.sh: {content: "#!/bin/sh\necho cast", mode: 0644}
+                    bind.sh: {content: "#!/bin/sh\necho bind", mode: 0644}
+          goal:
+            type: all_of
+            goals:
+              - {type: node_mode_is, path: /home/sojourner/scripts/cast.sh, mode: 0755}
+              - {type: node_mode_is, path: /home/sojourner/scripts/bind.sh, mode: 0755}

@@ -1,0 +1,72 @@
+# End-game screens for Root of the World.
+#
+# `{score}` and `{time}` in the normal ending are filled in by the UI at render
+# time. The normal ending follows the campaign (defeating the Daemon-Dragon); the
+# true ending follows the optional Sundered Sanctum (redeeming the First Wizard).
+
+normal_ending:
+  title: THE FEVER BREAKS
+  screen: |
+    ╔═══════════════════════════════════════════╗
+                  THE FEVER BREAKS
+    ╚═══════════════════════════════════════════╝
+
+    The unanswerable signal lands. The Daemon-Dragon
+    shudders, its endless spawn winking out one by one,
+    and for the first time in an age the Grove of /proc
+    falls quiet. The World draws a slow, whole breath.
+
+    The branches settle. Permissions seal true. The Tree
+    stands — pruned, healed, yours. You have done what
+    the old order could not.
+
+              ── THE WORLD IS HEALED ──
+                ✦ Campaign complete ✦
+           Score: {score}   Best time: {time}
+
+    But far below the deepest branch, where no path
+    should reach, something is still speaking. The same
+    word. Over and over. It has never stopped.
+
+    A door you have never seen stands open in the dark.
+  actions:
+    - label: Descend to the Sundered Sanctum
+      goes_to: sundered_sanctum
+    - label: Rest
+      goes_to: title
+
+true_ending:
+  title: THE FIRST WORD, SPOKEN RIGHT
+  screen: |
+    ╔═══════════════════════════════════════════╗
+            THE FIRST WORD, SPOKEN RIGHT
+    ╚═══════════════════════════════════════════╝
+
+    You do not strike him. You listen.
+
+    Through the ruined incantation, stage by stage, you
+    hear it — the pattern he reached for and missed, the
+    one substitution that should have healed the Root and
+    instead unmade it. He could never see his own error.
+    You can.
+
+    You speak it right.
+
+    The broken word closes like a wound knitting clean.
+    The First Wizard — who has re-spoken his mistake alone
+    in the dark for an age — goes silent at last. Not
+    destroyed. Released.
+
+    "...so," he says, fading, "restraint was the missing
+    flag all along." And then, almost kindly:
+    "Speak cleanly, Sojourner. Cleaner than I did."
+
+    The Root holds. Not patched — whole, as it was the
+    first morning the Architect spoke it.
+
+                 ── THE TRUE ENDING ──
+       The Sojourner takes up the keeping of the Root.
+            ✦ 100% — Archmage of the Shell ✦
+  actions:
+    - label: Rest
+      goes_to: title

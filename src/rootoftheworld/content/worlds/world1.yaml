@@ -1,0 +1,243 @@
+id: world1
+index: 1
+name: The Hamlet of Home
+theme: cosy village
+intro_text: |
+  The first branch to wither was the one nearest the hearth.
+  Dust-motes drift where children once played; shelves list under the weight
+  of forgotten things. The Commands are simple here — navigation, naming,
+  the small acts of keeping — but the ward-beasts have clotted in the corners
+  and they will not yield without proper form.
+
+rooms:
+  - id: w1r1
+    name: The Crooked Cottage
+    description: A leaning cottage of warped shelves and settled dust. Something stirs.
+    enemy:
+      id: dust_mote
+      name: The Dust-Mote
+      max_hp: 80
+      is_boss: false
+      ascii_art: |
+        ( ~ )
+        ~.~.~
+      intro_text: |
+        A knot of grey corruption stirs in the eaves. It sees you.
+        It does not fear you — yet.
+      defeat_text: |
+        The dust settles. The cottage remembers itself. A window clears.
+      taunts:
+        - "You cannot even see me."
+        - "Look harder, apprentice."
+        - "Still fumbling in the open, are we?"
+      challenges:
+        - id: w1r1c1
+          prompt_en: "List every file here — including the hidden ones (those whose names begin with a dot)."
+          difficulty: 1
+          start_cwd: /home/sojourner
+          canonical: "ls -a"
+          hint: "Hidden files start with a dot. The -a flag reveals all."
+          required_tokens:
+            - {kind: flag, value: "-a", description: "use the -a flag to show hidden files"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  notes.txt: "remember the old words"
+                  .secret: "hush now"
+                  hearth.log: "warm"
+          goal:
+            type: stdout_contains_all
+            items: [".secret", "notes.txt"]
+
+        - id: w1r1c2
+          prompt_en: "Make a directory called `shelter` inside your home."
+          difficulty: 1
+          start_cwd: /home/sojourner
+          canonical: "mkdir shelter"
+          hint: "mkdir creates a new directory."
+          setup:
+            "/":
+              home:
+                sojourner:
+                  notes.txt: "old words"
+          goal:
+            type: file_exists
+            path: /home/sojourner/shelter
+
+        - id: w1r1c3
+          prompt_en: "Read `notes.txt` aloud — print its contents to the screen."
+          difficulty: 1
+          start_cwd: /home/sojourner
+          canonical: "cat notes.txt"
+          hint: "cat prints a file's contents."
+          setup:
+            "/":
+              home:
+                sojourner:
+                  notes.txt: "the root endures"
+          goal:
+            type: stdout_contains
+            substring: "the root endures"
+
+  - id: w1r2
+    name: The Tangled Storeroom
+    description: Crates on crates; the ward-beast has nested deep. Flags are your only leverage.
+    enemy:
+      id: shelf_creep
+      name: The Shelf-Creep
+      max_hp: 110
+      is_boss: false
+      ascii_art: |
+        [|||]
+        |XXX|
+        [|||]
+      intro_text: |
+        A corrugated mass of shadow uncurls from behind the toppled shelves.
+        It has bound itself in nested directories — you will need more than bare commands.
+      defeat_text: |
+        The shelves right themselves. The storeroom breathes again.
+      taunts:
+        - "You'll need a bigger flag for this."
+        - "Try -r, little apprentice. Or don't."
+        - "Whole trees do not fall to a single word."
+      challenges:
+        - id: w1r2c1
+          prompt_en: "Copy `scroll.txt` into the `archive/` directory (the original must remain)."
+          difficulty: 2
+          start_cwd: /home/sojourner
+          canonical: "cp scroll.txt archive/"
+          hint: "cp source destination copies a file."
+          setup:
+            "/":
+              home:
+                sojourner:
+                  scroll.txt: "ancient lore"
+                  archive: {}
+          goal:
+            type: all_of
+            goals:
+              - {type: file_exists, path: /home/sojourner/archive/scroll.txt}
+              - {type: file_exists, path: /home/sojourner/scroll.txt}
+
+        - id: w1r2c2
+          prompt_en: "Remove the `old_cache/` directory and everything inside it."
+          difficulty: 2
+          start_cwd: /home/sojourner
+          canonical: "rm -r old_cache"
+          hint: "rm -r removes a directory and its contents recursively."
+          required_tokens:
+            - {kind: flag, value: "-r", description: "use -r to remove directories recursively"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  old_cache:
+                    junk.tmp: "waste"
+                    deeper:
+                      more.tmp: "more waste"
+          goal:
+            type: file_absent
+            path: /home/sojourner/old_cache
+
+        - id: w1r2c3
+          prompt_en: "Create the nested path `supplies/winter/kindling/` in one command."
+          difficulty: 3
+          start_cwd: /home/sojourner
+          canonical: "mkdir -p supplies/winter/kindling"
+          hint: "mkdir -p creates all parent directories as needed."
+          required_tokens:
+            - {kind: flag, value: "-p", description: "use -p to create parent directories"}
+          setup:
+            "/":
+              home:
+                sojourner: {}
+          goal:
+            type: file_exists
+            path: /home/sojourner/supplies/winter/kindling
+
+  - id: w1r3
+    name: The Elder Hearth
+    description: |
+      The boss-room. The hearth-stone glows with banked malice.
+      The Hearthwarden has three faces — it must be undone in sequence.
+    enemy:
+      id: hearthwarden
+      name: The Hearthwarden
+      max_hp: 160
+      is_boss: true
+      ascii_art: |
+        /\ W /\
+        >HWARD<
+        \/ A \/
+      intro_text: |
+        The hearth-stone speaks with the voice of the house itself. The Hearthwarden
+        has three faces: the Keeper, the Mover, and the Finisher. Defeat them in order
+        or the flame consumes you.
+      defeat_text: |
+        The hearthstone goes dark and cold and clean. The cottage is yours again.
+        Somewhere far away, a branch of the great Tree straightens.
+      taunts:
+        - "You know only three words and none of them are mine."
+        - "Move wrongly and you erase what you meant to keep."
+        - "The finisher requires two true acts, not one."
+      challenges:
+        - id: w1r3c1
+          prompt_en: "Rename `draft.txt` to `final.txt` (move it — do not copy it)."
+          difficulty: 3
+          start_cwd: /home/sojourner
+          canonical: "mv draft.txt final.txt"
+          hint: "mv renames or moves a file."
+          setup:
+            "/":
+              home:
+                sojourner:
+                  draft.txt: "almost right"
+          goal:
+            type: all_of
+            goals:
+              - {type: file_exists, path: /home/sojourner/final.txt}
+              - {type: file_absent, path: /home/sojourner/draft.txt}
+
+        - id: w1r3c2
+          prompt_en: "Copy the whole `library/` directory (recursively) into `vault/`."
+          difficulty: 4
+          start_cwd: /home/sojourner
+          canonical: "cp -r library vault"
+          hint: "cp -r copies directories recursively."
+          required_tokens:
+            - {kind: flag, value: "-r", description: "use -r to copy directories recursively"}
+          setup:
+            "/":
+              home:
+                sojourner:
+                  library:
+                    tome1.txt: "volume one"
+                    tome2.txt: "volume two"
+                  vault: {}
+          goal:
+            type: all_of
+            goals:
+              - {type: file_exists, path: /home/sojourner/vault/library/tome1.txt}
+              - {type: file_exists, path: /home/sojourner/vault/library/tome2.txt}
+
+        - id: w1r3c3
+          prompt_en: "FINISHER: in ONE pipeline, create `vault/sealed/` and write the word `bound` into `vault/sealed/seal.txt`."
+          difficulty: 5
+          start_cwd: /home/sojourner
+          canonical: "mkdir -p vault/sealed | echo bound > vault/sealed/seal.txt"
+          hint: "Pipe mkdir into echo with a redirect to create the file in one pipeline."
+          is_finisher: true
+          finisher_min_stages: 2
+          required_tokens:
+            - {kind: flag, value: "-p", description: "use -p to create nested directories"}
+            - {kind: pipe, description: "chain commands with a pipe"}
+          setup:
+            "/":
+              home:
+                sojourner: {}
+          goal:
+            type: all_of
+            goals:
+              - {type: file_exists, path: /home/sojourner/vault/sealed}
+              - {type: file_content_equals, path: /home/sojourner/vault/sealed/seal.txt, content: "bound\n"}

@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.hypothesis/
+.DS_Store
+# run.sh caches the conda env's python interpreter path here for fast launch
+.rootoftheworld-python
+
+# Local Claude Code project settings (user-specific tool allow-list, etc.)
+.claude/

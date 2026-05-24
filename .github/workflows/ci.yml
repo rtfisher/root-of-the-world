@@ -1,0 +1,75 @@
+# Per-commit CI — runs on every push to main and every pull request.
+#
+# Fast tier: lint, format-check, strict type-check, and the non-slow subset of
+# the pytest suite (1419 cases — everything except the ~1227 procedural
+# challenge fan-outs, which are marked `slow` and run nightly).
+#
+# Conda env is built from environment.yml via micromamba so the CI Python and
+# package versions match what developers get from `conda env create` locally.
+# The env is cached keyed on environment.yml's hash, so re-runs after a clean
+# env spec change re-solve once; subsequent runs are near-instant setup.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+# Avoid stacking up duplicate runs when a branch is pushed twice in a row.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fast:
+    name: lint + types + fast tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        # `-l` makes the shell login, which the micromamba activation hook
+        # needs to bring `conda activate`-equivalent state into PATH.
+        shell: bash -l {0}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up conda env (rootoftheworld) via micromamba
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environment.yml
+          environment-name: rootoftheworld
+          cache-environment: true
+          # Cache key includes a date so a forced refresh is one push away
+          # (bump the date suffix to bust the cache without editing env yml).
+          cache-environment-key: env-${{ hashFiles('environment.yml') }}-2026-05
+
+      - name: Install package in editable mode
+        run: pip install -e . --no-deps
+
+      - name: Ruff
+        run: ruff check src tests
+
+      - name: Black --check
+        run: black --check src tests
+
+      - name: Mypy --strict
+        run: mypy src/rootoftheworld
+
+      - name: Pytest (fast tier, slow procedural suites excluded)
+        run: pytest -m "not slow" --timeout=60
+
+      - name: Launch smoke (import + content load)
+        run: |
+          python -c "
+          from rootoftheworld.game import build_game_context
+          ctx = build_game_context()
+          print(f'worlds: {len(ctx.campaign.worlds)} '
+                f'/ commands: {len(ctx.registry)} '
+                f'/ manpages: {len(ctx.manpages)} '
+                f'/ curses: {len(ctx.curse_book.curses)}')
+          "

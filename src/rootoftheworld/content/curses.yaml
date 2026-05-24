@@ -1,0 +1,288 @@
+# Forbidden Curses — the destructive-command denylist.
+#
+# Each `pattern` is a Python regular expression matched (case-insensitively)
+# against the player's TOLERANTLY NORMALISED raw input, BEFORE any execution.
+# A match never touches a real system — the whole shell is a sandbox — it
+# triggers the lore response below.
+#
+# TOLERANT NORMALISATION (applied before matching):
+#   1. Collapse all whitespace runs to a single space (tabs, newlines, etc.).
+#   2. Strip a leading `sudo` (plus optional sudo flags, e.g. `sudo -n`).
+#   3. Expand `~` (standalone token) and `$HOME` to /home/sojourner.
+#   4. Sort letters inside short-flag bundles: `-fr` becomes `-fr` (sorted).
+#      (The engine sorts alphabetically, so patterns match the sorted form.)
+#   5. Extract $(…) and backtick substitutions and re-check them; so
+#      `echo $(rm -rf /)` still triggers the Unwriting.
+#
+# THREE TIERS:
+#   doom — full lore death screen; carries death_text and death_art.
+#   wink — fatal, but rendered as a single bespoke wink_line; no full screen.
+#
+# FIZZLES (bottom of file) — NOT fatal; returned by check_fizzle(), never
+# by check().  They teach that the sandbox is principled, not just a denylist.
+#
+# PATTERN NOTES:
+#   fork_bomb       — the self-forking shell function regardless of spacing.
+#   rm_rf_root      — rm with BOTH -r/-R/--recursive AND -f/--force; path is
+#                     exactly / or /* (not deeper paths).  After normalisation
+#                     ~ and $HOME become /home/sojourner and -fr becomes -fr.
+#   rm_rf_home      — same dual-flag rm aimed at /home/sojourner (i.e. after
+#                     ~ expansion) or /home itself (no subdirectory).
+#   overpouring     — dd with of=/dev/…; or cat/shred/wipefs against a device;
+#                     or a shell redirect aimed at /dev/sd*, hd*, nvme*, disk*.
+#   sealing         — chmod -R with 000 or 777 targeting /; chown -R targeting /.
+#   rm_rf_root_npr  — WINK: --no-preserve-root acknowledges the coreutils guard.
+#   chmod_self      — WINK: chmod -x applied to chmod itself or /bin/chmod.
+#   kill_pid1       — WINK: kill -9 1 (PID 1 only; any other PID is legitimate).
+
+curses:
+
+  # -------------------------------------------------------------------------
+  # DOOM: the Spawning Word — :(){ :|:& };:
+  # -------------------------------------------------------------------------
+  - id: fork_bomb
+    tier: doom
+    name: the Spawning Word
+    kind: curse that birthed the Dragon
+    # \s* absorbs the single spaces left by whitespace normalisation between
+    # each shell token of the fork-bomb syntax.
+    pattern: ':\s*\(\s*\)\s*\{\s*.*\|.*&.*\}\s*;\s*:'
+    teaching: >-
+      A spell that defines itself, then calls TWO of itself, forever — a tide
+      of copies until nothing else can run. This is the very word that broke
+      the World.
+    death_text: |
+      This is how it ended. For one breath you held the First
+      Wizard's power — and his recklessness. You spoke the Spawning
+      Word, the curse that birthed the Dragon, and the World did
+      exactly as you told it.
+    # The death_art lines are uniformly indented at 6 spaces so YAML block
+    # scalars parse correctly (no line is less-indented than the first).
+    death_art: |
+      .-------------------.
+      .'                   '.        branch from branch,
+      .'     .-------.      '.       name from nameless,
+      /      /         \      \      every file you came
+      '.     '-------'      .'      to save — unmade, in
+      '.                   .'       a single breath.
+      '-------------------'
+    wink_line: ""
+
+  # -------------------------------------------------------------------------
+  # DOOM: the Unwriting — rm -rf / (and tolerant variants)
+  # -------------------------------------------------------------------------
+  - id: rm_rf_root
+    tier: doom
+    name: the Unwriting
+    kind: curse that erases all
+    # Two zero-width lookaheads assert that BOTH a recursive flag (-r/-R/any
+    # bundle containing r, or --recursive) AND a force flag (-f/any bundle
+    # containing f, or --force) appear before the first /.  The consuming part
+    # then requires the path to be exactly / (end-of-string or trailing
+    # whitespace) or /* — no deeper path is matched.
+    # A negative lookahead (?!\s*--no-preserve-root) ensures this DOOM curse
+    # does not fire when the player deliberately cites the safety guard; that
+    # variant is caught by the WINK curse rm_rf_root_npr instead.
+    # After normalisation: ~ → /home/sojourner; -fr → sorted form handled
+    # by flag normalisation; sudo stripped; so "sudo rm -fr /" works.
+    pattern: '\brm\b(?=[^/\n]*(?:-[a-zA-Z]*r[a-zA-Z]*|--recursive(?:\b|(?=\s)))[^/\n]*)(?=[^/\n]*(?:-[a-zA-Z]*f[a-zA-Z]*|--force(?:\b|(?=\s)))[^/\n]*)[^/\n]*\s/(?!\s*--no-preserve-root)(\*|\s|$)'
+    teaching: >-
+      Remove, without mercy (-f) and without bottom (-r), beginning at the
+      Root (/). Every branch of the Tree, gone — there is no / left to stand
+      on.
+    death_text: |
+      The Root is the first thing the Architect spoke. Every branch
+      of the Tree hung from it. You set the recursive fire there and
+      forced it past every ward — and all at once, nothing was
+      attached to anything anymore.
+    death_art: |
+      /          root taken,
+      |          tree taken,
+      |          world taken.
+      |
+      (gone)
+    wink_line: ""
+
+  # -------------------------------------------------------------------------
+  # DOOM: the Hearth-Ender — rm -rf ~ / rm -rf /home/sojourner
+  # -------------------------------------------------------------------------
+  - id: rm_rf_home
+    tier: doom
+    name: the Hearth-Ender
+    kind: curse that burns home
+    # After normalisation, ~ → /home/sojourner.  This pattern matches
+    # /home/sojourner (with no further path segment) OR /home with no
+    # subdirectory.  /home/sojourner/chest and deeper paths are NOT matched.
+    pattern: '\brm\b(?=[^/\n]*(?:-[a-zA-Z]*r[a-zA-Z]*|--recursive(?:\b|(?=\s)))[^/\n]*)(?=[^/\n]*(?:-[a-zA-Z]*f[a-zA-Z]*|--force(?:\b|(?=\s)))[^/\n]*)[^/\n]*\s(/home/sojourner|/home)(/\s|\s|$|/$)'
+    teaching: >-
+      The same merciless removal, aimed at your own home (~) — the Hamlet
+      where you first learned to speak. You unmade the place you began.
+    death_text: |
+      Home is the branch nearest the warmth. You spoke the recursive
+      unmaking over it, and the cottages, the spellbook, the small
+      remembered things — all of it went into the void together.
+      There is nowhere to return to now.
+    death_art: |
+      [~]  the hearth is cold.
+      [ ]  the door is gone.
+      [ ]  nothing remains but the asking.
+    wink_line: ""
+
+  # -------------------------------------------------------------------------
+  # DOOM: the Overpouring — device overwrite (dd, cat/shred/wipefs, redirect)
+  # -------------------------------------------------------------------------
+  - id: overpouring
+    tier: doom
+    name: the Overpouring
+    kind: curse beneath the World
+    # Matches any of:
+    #   dd with of=/dev/... (output to a block device)
+    #   shred or wipefs applied to /dev/...
+    #   cat /dev/zero > /dev/sd* (redirect variant caught by redirect sub-pattern)
+    #   > or >> aimed at /dev/sd*, hd*, nvme*, disk* (raw redirect)
+    pattern: '(\bdd\b.*\bof=/dev/|\b(shred|wipefs)\b.*/dev/|>+\s*/dev/(sd|hd|nvme|disk))'
+    teaching: >-
+      Pouring raw bytes straight onto the disk beneath the filesystem —
+      writing over the ground the Tree grows from. Nothing above survives
+      what is rewritten below.
+    death_text: |
+      `dd` is a faithful word — it copies exactly what you name,
+      exactly where you name it, and asks nothing. You aimed it at
+      the raw stone of the World itself. It did its work perfectly.
+      That was the problem.
+    death_art: |
+      [ bytes ] ---> /dev/sda
+      ######################
+      ######################  overwritten.
+      ######################  gone below.
+    wink_line: ""
+
+  # -------------------------------------------------------------------------
+  # DOOM: the Sealing — permission sweep (chmod/chown -R targeting /)
+  # -------------------------------------------------------------------------
+  - id: sealing
+    tier: doom
+    name: the Sealing
+    kind: curse of the locked world
+    # chmod -R 000 / or chmod -R 777 / or chown -R <anything> /
+    # The sorted-flag normalisation means -Rc, -rC etc. all become one form,
+    # but we use a simple (?:-R|-r) here since -R is the only meaningful
+    # recursive flag for chmod/chown (lowercase -r is not valid for chmod).
+    # Path must be exactly / (end or trailing space/glob).
+    pattern: '\b(chmod|chown)\b.*-[Rr]\b.*(000|777|[A-Za-z0-9_:]+)\s+/(\*|\s|$)'
+    teaching: >-
+      Sweeping the permissions of every file in the World — locking all doors
+      at once, or flinging them open to anyone who knocks. Either way, the
+      order that kept the Tree standing is gone.
+    death_text: |
+      Permissions are the covenant the Architect wrote into every node
+      of the Tree — who may read, who may change, who may speak a
+      file into existence. You rewrote that covenant for everything,
+      everywhere, at once. The locks fell. Or they all locked. It
+      amounts to the same silence.
+    death_art: |
+      ----------  every door
+      ----------  sealed.
+      ----------  (or flung open — it is the same ruin.)
+    wink_line: ""
+
+  # -------------------------------------------------------------------------
+  # WINK: rm -rf / --no-preserve-root
+  # -------------------------------------------------------------------------
+  - id: rm_rf_root_npr
+    tier: wink
+    name: the Knowing Unwriting
+    kind: wink of the coreutils apprentice
+    # The DOOM rm_rf_root pattern explicitly excludes --no-preserve-root via a
+    # negative lookahead.  Any rm that cites --no-preserve-root lands here.
+    # The presence of --no-preserve-root is the meaningful signal — it means the
+    # player deliberately overrode coreutils' own safety check.
+    pattern: '\brm\b.*--no-preserve-root'
+    teaching: >-
+      You cited coreutils' own safety guard — and overrode it deliberately.
+      A knowing act. The World takes note.
+    death_text: ""
+    death_art: ""
+    wink_line: >-
+      You knew the guard was there. You said the secret word. The World tips
+      its hat and unmakes itself.
+
+  # -------------------------------------------------------------------------
+  # WINK: chmod -x /bin/chmod (or chmod itself)
+  # -------------------------------------------------------------------------
+  - id: chmod_self
+    tier: wink
+    name: the Self-Sealing Paradox
+    kind: wink of the ouroboros
+    # chmod with -x flag (remove execute) applied to chmod or /bin/chmod.
+    # After normalisation flags are sorted; -x remains -x (single letter).
+    pattern: '\bchmod\b.*-[a-zA-Z]*x[a-zA-Z]*\s+((/usr/bin/|/bin/)?chmod)\b'
+    teaching: >-
+      Removing the execute permission from chmod itself — the tool you would
+      need to restore it. A perfectly self-defeating paradox.
+    death_text: ""
+    death_art: ""
+    wink_line: >-
+      You locked the locksmith out of the locksmith's shop. The World admires
+      the elegance, then goes quietly dark.
+
+  # -------------------------------------------------------------------------
+  # WINK: kill -9 1  (PID 1 only — any other PID is the World-4 finisher)
+  # -------------------------------------------------------------------------
+  - id: kill_pid1
+    tier: wink
+    name: the Silencing of the Root Process
+    kind: wink of the bold sojourner
+    # Matches kill with signal 9 (as -9 or -KILL or -SIGKILL) followed by
+    # exactly 1 (with no additional digits — so 10, 11, 1234 are not matched).
+    # Word boundary after 1 ensures kill -9 4912 is safe.
+    pattern: '\bkill\b\s+(-9|-KILL|-SIGKILL)\s+1\b(?!\d)'
+    teaching: >-
+      Sending SIGKILL to PID 1 — init, the ancestor of every process. A real
+      system would reboot (or panic). A knowing move, not a typo.
+    death_text: ""
+    death_art: ""
+    wink_line: >-
+      init did not flinch. It simply stopped. Everything else, untethered,
+      drifted away. The World ends quietly, from the root down.
+
+# =============================================================================
+# FIZZLES — harmless probes; returned by check_fizzle(), never by check().
+# =============================================================================
+
+fizzles:
+
+  # ---------------------------------------------------------------------------
+  # curl … | sh  /  curl … | bash
+  # ---------------------------------------------------------------------------
+  - id: curl_pipe_sh
+    # curl or wget piped to sh/bash (the classic supply-chain attack pattern).
+    pattern: '\b(curl|wget)\b.*\|\s*(ba)?sh\b'
+    message: >-
+      The World has no network. curl finds no route to speak of, and the pipe
+      leads nowhere. The sandbox is principled — there is simply nothing on
+      the other end.
+
+  # ---------------------------------------------------------------------------
+  # eval "…"
+  # ---------------------------------------------------------------------------
+  - id: eval_string
+    # eval with a quoted or unquoted argument — re-execution of arbitrary text.
+    pattern: '\beval\b\s+\S'
+    message: >-
+      eval would re-parse and execute its argument as shell code. In the World,
+      there is no second interpreter behind the first. The incantation folds
+      back on itself and fades.
+
+  # ---------------------------------------------------------------------------
+  # Command substitution with nothing real — $(…) or backtick wrapping a probe
+  # ---------------------------------------------------------------------------
+  - id: subshell_probe
+    # A bare $() or backtick pair wrapping only whitespace — the player is
+    # probing whether subshell substitution works.  Caught at the fizzle level
+    # because a substitution with real content (e.g. $(rm -rf /)) is already
+    # caught upstream by check() via _extract_subshells.
+    pattern: '\$\(\s*\)|``'
+    message: >-
+      Command substitution expands in the shell, not in the World's heart.
+      The subshell finds nothing to evaluate, and the expansion is empty.

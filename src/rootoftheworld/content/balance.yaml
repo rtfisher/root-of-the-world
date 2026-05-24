@@ -1,0 +1,22 @@
+# Combat balance — every tunable combat number lives here (no magic numbers in code).
+# These values mirror rootoftheworld.combat.balance.Balance defaults; edit freely to tune.
+
+player_max_hp: 100.0          # Sojourner starting/maximum hit points
+base_damage: 34.0             # damage of a correct, fully-armored hit (pre-multiplier)
+chip_damage: 6.0              # flat damage of a correct but un-armored (missing-token) hit
+
+torch_seconds: 45.0           # per-encounter torch countdown (before the
+                              # difficulty profile's torch_multiplier is applied)
+torch_penalty_wrong: 4.0      # seconds burned by a wrong / erroring command
+player_hp_loss_on_torch_out: 25.0   # HP lost each time the torch burns out
+
+speed_mult_min: 1.0           # damage multiplier when solved with no torch to spare
+speed_mult_max: 2.0           # damage multiplier when solved instantly
+elegance_min: 1.0             # multiplier for a correct but non-idiomatic solution
+elegance_max: 1.5             # multiplier for the canonical / idiomatic solution
+
+combo_points_per_stage: 1     # combo-meter points per pipeline stage
+finisher_multiplier: 3.0      # extra damage when a finisher pipeline triggers
+
+score_per_hp: 10.0            # score per point of enemy HP removed
+score_speed_bonus: 250.0      # score bonus for clearing a room with torch to spare

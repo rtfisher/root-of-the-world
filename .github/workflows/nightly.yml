@@ -1,0 +1,55 @@
+# Nightly full-suite CI.
+#
+# Runs the entire pytest suite — including the ~1227 procedural challenge
+# fan-out cases (the `slow` marker) that per-commit CI skips. Same lint /
+# type-check pass as ci.yml, but here the slow tier is the point.
+#
+# Triggered daily at 07:00 UTC (≈ midnight Pacific) and manually via
+# workflow_dispatch when you want to confirm the procedural generators are
+# still green between commits.
+
+name: nightly
+
+on:
+  schedule:
+    # Daily at 07:00 UTC. Cron columns: minute hour day-of-month month day-of-week.
+    - cron: "0 7 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  full:
+    name: full suite (incl. procedural challenges)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    defaults:
+      run:
+        shell: bash -l {0}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up conda env (rootoftheworld) via micromamba
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environment.yml
+          environment-name: rootoftheworld
+          cache-environment: true
+          cache-environment-key: env-${{ hashFiles('environment.yml') }}-2026-05
+
+      - name: Install package in editable mode
+        run: pip install -e . --no-deps
+
+      - name: Ruff
+        run: ruff check src tests
+
+      - name: Black --check
+        run: black --check src tests
+
+      - name: Mypy --strict
+        run: mypy src/rootoftheworld
+
+      - name: Pytest (full suite — fast + slow)
+        # 60s per-test timeout still applies; cumulative wall budget is the
+        # 45-minute job timeout above.
+        run: pytest --timeout=60

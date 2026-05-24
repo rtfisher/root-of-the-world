@@ -1,0 +1,36 @@
+# Shown once, immediately after the player enters a name.
+# `{name}` is substituted by the UI with the name the player typed.
+#
+# Lines are kept to ≤ 58 characters so they fit inside the bordered IntroScreen
+# box (width 70, padding 4) without ragged wrapping. Bullets use a 2-space
+# hang indent. The footer is unindented so it sits flush left and reads as a
+# separate "press Enter" cue.
+starting_message: |
+  Very well, {name}.
+
+  You are the last apprentice of a broken order.
+  The Architect's great Tree lies tangled and dark,
+  and only the old Commands — spoken true and spoken
+  swiftly — can set it right.
+
+  Here is all you carry:
+
+    •  your Initiative — finite.
+       each true word spends a little;
+       each false word, more.
+       when it is gone, so are you.
+    •  an empty spellbook.
+       you will fill it by surviving.
+    •  the Commands.
+       you remember more than you think.
+
+  The TASK above names what must be done.
+  The shell below is yours — type, press Enter to cast.
+
+  Lost?              help   (or  ?)
+  A word's shape?    man <command>
+
+  The first branch to wither was the one nearest
+  the hearth. That is where we begin.
+
+  ── press Enter to step into the Hamlet of Home ──
